@@ -6,6 +6,8 @@
 - ``POST /admin/reload``   : recharge ``@champion`` après une promotion, sans redémarrage ;
 - ``GET  /health``         : état de l'API.
 
+Chaque demande notée est journalisée dans Postgres (``app/journal.py``).
+
 Lancement ::
 
     uv run uvicorn app.main:app --port 8080
@@ -15,13 +17,16 @@ from __future__ import annotations
 
 import logging
 import secrets
+import time
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 
+from app import journal
 from app.model_service import ChampionService, NoChampionError, ServedModel
 from app.schemas import (
     BatchRequest,
@@ -48,7 +53,9 @@ async def lifespan(_: FastAPI):
         logger.warning("Aucun @champion : entraîner le modèle initial puis POST /admin/reload")
     except Exception:
         logger.exception("MLflow injoignable au démarrage : POST /admin/reload pour réessayer")
+    journal.init()
     yield
+    journal.close()
 
 
 app = FastAPI(
@@ -67,13 +74,34 @@ def _decide(proba: np.ndarray, threshold: float) -> list[str]:
     return np.where(proba >= threshold, "refusé", "accordé").tolist()
 
 
-def _score(clients: list[ClientFeatures]) -> tuple[pd.DataFrame, np.ndarray, ServedModel]:
+@dataclass
+class Scored:
+    proba: np.ndarray
+    decisions: list[str]
+    served: ServedModel
+    journaled: bool
+
+
+def _score(clients: list[ClientFeatures]) -> Scored:
+    """Note les demandes avec le modèle servi, puis les journalise."""
+    start = time.perf_counter()
     df = pd.DataFrame([c.model_dump() for c in clients])
     try:
-        proba, served = service.predict(df)
+        proba, features, served = service.predict(df)
     except NoChampionError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return df, proba, served
+    decisions = _decide(proba, served.threshold)
+    journaled = journal.log_predictions(
+        ids=[c.SK_ID_CURR for c in clients],
+        batches=[c.batch for c in clients],
+        features=features,
+        proba=proba,
+        decisions=decisions,
+        model_version=served.version,
+        threshold=served.threshold,
+        latency_ms=(time.perf_counter() - start) * 1000,
+    )
+    return Scored(proba, decisions, served, journaled)
 
 
 @app.get("/", include_in_schema=False)
@@ -108,28 +136,28 @@ def model_info() -> ModelInfo:
 
 @app.post("/predict", response_model=PredictionResponse, tags=["Prédiction"])
 def predict(client: ClientFeatures) -> PredictionResponse:
-    _, proba, served = _score([client])
+    s = _score([client])
     return PredictionResponse(
         SK_ID_CURR=client.SK_ID_CURR,
-        probability=round(float(proba[0]), 6),
-        decision=_decide(proba, served.threshold)[0],
-        threshold=served.threshold,
-        model_version=served.version,
+        probability=round(float(s.proba[0]), 6),
+        decision=s.decisions[0],
+        threshold=s.served.threshold,
+        model_version=s.served.version,
     )
 
 
 @app.post("/predict/batch", response_model=BatchResponse, tags=["Prédiction"])
 def predict_batch(request: BatchRequest) -> BatchResponse:
-    df, proba, served = _score(request.clients)
-    decisions = _decide(proba, served.threshold)
+    s = _score(request.clients)
     return BatchResponse(
-        model_version=served.version,
-        threshold=served.threshold,
-        n_clients=len(df),
-        n_refused=decisions.count("refusé"),
+        model_version=s.served.version,
+        threshold=s.served.threshold,
+        n_clients=len(request.clients),
+        n_refused=s.decisions.count("refusé"),
+        journaled=s.journaled,
         predictions=[
             Prediction(SK_ID_CURR=c.SK_ID_CURR, probability=round(float(p), 6), decision=d)
-            for c, p, d in zip(request.clients, proba, decisions, strict=True)
+            for c, p, d in zip(request.clients, s.proba, s.decisions, strict=True)
         ],
     )
 

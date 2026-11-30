@@ -88,6 +88,7 @@ class BatchResponse(BaseModel):
     threshold: float
     n_clients: int
     n_refused: int
+    journaled: bool = Field(..., description="True si le lot est écrit dans le journal")
     predictions: list[Prediction]
 
 

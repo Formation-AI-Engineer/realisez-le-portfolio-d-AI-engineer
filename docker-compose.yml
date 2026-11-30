@@ -1,10 +1,28 @@
 # Infrastructure locale (palier 1).
 #
-#   docker compose up -d     → serveur MLflow sur http://localhost:5000
+#   docker compose up -d     → MLflow (http://localhost:5000) + Postgres (localhost:5432)
 #   docker compose down      → arrêt (les données sont conservées dans les volumes)
 #
-# Les services seront complétés au fil des étapes (Postgres, API, dashboard).
+# Les services seront complétés au fil des étapes (API, dashboard).
 services:
+  # Journal des prédictions de l'API (repris du Projet 8).
+  db:
+    image: postgres:16-alpine
+    container_name: p15-postgres
+    environment:
+      POSTGRES_USER: scoring
+      POSTGRES_PASSWORD: scoring # local uniquement ; en ligne, DATABASE_URL vient d'un secret
+      POSTGRES_DB: scoring
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scoring"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   # Serveur MLflow : suivi des entraînements + Model Registry (alias @champion).
   # - backend SQLite : runs, versions de modèles et alias ;
   # - artefacts (fichiers des modèles) servis par le serveur lui-même (--serve-artifacts) :
@@ -31,3 +49,4 @@ services:
 
 volumes:
   mlflow-data:
+  pgdata:

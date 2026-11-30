@@ -67,10 +67,10 @@ class ChampionService:
             )
             return (previous.version if previous else None), self._served
 
-    def predict(self, clients: pd.DataFrame) -> tuple[np.ndarray, ServedModel]:
-        """Probabilités de défaut, avec le modèle qui les a produites."""
+    def predict(self, clients: pd.DataFrame) -> tuple[np.ndarray, pd.DataFrame, ServedModel]:
+        """Probabilités de défaut, features vues par le modèle, et modèle qui a répondu."""
         served = self._served  # une seule lecture : le même modèle pour tout le lot
         if served is None:
             raise NoChampionError("aucun modèle chargé")
         X = features_matrix(add_domain_features(clients))
-        return served.model.predict_proba(X)[:, 1], served
+        return served.model.predict_proba(X)[:, 1], X, served

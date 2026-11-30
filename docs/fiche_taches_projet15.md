@@ -76,7 +76,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [x] Faire passer toutes les adresses par la configuration (`MLFLOW_TRACKING_URI`, `DATABASE_URL`) pour préparer les paliers 2 et 3 : `mlops/config.py` + `.env.example` (ajout de `MLFLOW_EXPERIMENT`, `JOURNAL_ENABLED`, `ADMIN_TOKEN`)
 - [x] Entraîner le modèle initial, l'enregistrer et lui poser l'alias `@champion` (`mlops/training.py`, `mlops/registry.py`) : version 1, AUC 0,759, coût 0,518, seuil 0,47 (calibration 20 % de la référence). Chaque version porte son seuil et l'empreinte DVC de ses données ; le run garde réglages, métriques et commit
 - [x] Faire charger `models:/credit-scoring@champion` par l'API, avec un rechargement à chaud (`app/`) : `POST /predict`, `/predict/batch`, `GET /model/info`, `POST /admin/reload` (jeton optionnel). Vérifié sur les vrais lots : mêmes AUC et coûts que la calibration (lot 1 : 0,756 / 0,537 ; lot 8 : 0,693 / 0,766), 25 000 demandes en 4 à 8 s
-- [ ] Journaliser les prédictions dans Postgres (repris du P8)
+- [x] Journaliser les prédictions dans Postgres (repris du P8) : `app/journal.py`, Postgres dans `docker-compose.yml`. Une ligne par demande (identifiant, lot, **version du modèle**, probabilité, seuil, décision, 21 features vues), écriture par `COPY`, *best-effort*. Vérifié : lots 1 et 8 journalisés, labels raccordés par `sk_id_curr`, AUC identiques (0,756 / 0,693) ; ~0,9 Ko par ligne (~180 Mo pour le scénario complet)
 
 ## Étape 3 — Boucle de réentraînement (semaine 2, 10 h)
 

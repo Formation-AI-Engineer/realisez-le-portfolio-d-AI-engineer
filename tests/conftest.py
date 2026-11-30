@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 from mlflow import MlflowClient
 
+from app import journal
 from app import main as app_main
 from mlops import config, registry, training
 from mlops.data import (
@@ -63,7 +64,7 @@ def mlflow_local(tmp_path, monkeypatch, _empty_mlflow_db):
         journal_enabled=False,
         admin_token="",
     )
-    for module in (registry, training, app_main):
+    for module in (registry, training, app_main, journal):
         monkeypatch.setattr(module, "settings", s)
     mlflow.set_tracking_uri(uri)
     mlflow.create_experiment("tests", artifact_location=(tmp_path / "artifacts").as_uri())
