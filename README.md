@@ -73,6 +73,7 @@ Le scénario de dérive et sa calibration sont décrits dans la
 ```bash
 docker compose up -d                 # serveur MLflow sur http://localhost:5000 (suivi + Model Registry)
 uv run python -m mlops.training      # modèle initial, enregistré et promu @champion
+uv run uvicorn app.main:app --port 8080   # API : http://localhost:8080/docs
 ```
 
 *(Les commandes de l'API, de la boucle et du dashboard seront ajoutées au fil des étapes.)*
