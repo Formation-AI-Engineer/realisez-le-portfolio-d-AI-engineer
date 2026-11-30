@@ -61,6 +61,7 @@ FEATURES = (
     + DOMAIN_FEATURES
 )
 
+# La table de correspondance du niveau d'études
 EDUCATION_ORDER = {
     "Lower secondary": 0,
     "Secondary / secondary special": 1,
@@ -69,6 +70,7 @@ EDUCATION_ORDER = {
     "Academic degree": 4,
 }
 
+# Les constantes de nettoyage et de dérive
 DAYS_EMPLOYED_SENTINEL = 365243  # « sans emploi / retraité » dans Home Credit
 DRIFTED_SCORES = ["EXT_SOURCE_2", "EXT_SOURCE_3"]
 AMOUNT_COLS = ["AMT_INCOME_TOTAL", "AMT_CREDIT", "AMT_ANNUITY", "AMT_GOODS_PRICE"]
@@ -90,6 +92,7 @@ def encode(raw: pd.DataFrame) -> pd.DataFrame:
     df["DAYS_EMPLOYED"] = df["DAYS_EMPLOYED"].replace(DAYS_EMPLOYED_SENTINEL, np.nan)
     df["CODE_GENDER_F"] = raw["CODE_GENDER"].map({"F": 1.0, "M": 0.0})  # « XNA » -> NaN
     df["EDUCATION_LEVEL"] = raw["NAME_EDUCATION_TYPE"].map(EDUCATION_ORDER).astype(float)
+    #Au Projet 6, c'est la modalité Married qui figurait parmi les 30 features les plus importantes.
     df["NAME_FAMILY_STATUS_Married"] = (raw["NAME_FAMILY_STATUS"] == "Married").astype(float)
     return df
 
