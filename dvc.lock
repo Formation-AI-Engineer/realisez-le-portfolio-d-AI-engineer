@@ -9,12 +9,12 @@ stages:
       size: 166133370
     - path: mlops/config.py
       hash: md5
-      md5: 24e1c2748da7bd05464a733ccc6a29fe
-      size: 2428
+      md5: 09e89763c5313ab18926500decab3c66
+      size: 2987
     - path: mlops/data.py
       hash: md5
-      md5: d0af03fc570cabfe105c50fd992f3163
-      size: 7986
+      md5: c34bffc954f8fe4ca97c6ef28af66df7
+      size: 8088
     params:
       params.yaml:
         scenario:

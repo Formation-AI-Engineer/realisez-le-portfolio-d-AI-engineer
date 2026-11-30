@@ -1,5 +1,58 @@
-"""Gestion du MLflow Model Registry (étapes 2 et 3).
+"""Accès au MLflow Model Registry : versions du modèle et alias ``@champion``.
 
-À implémenter : enregistrer une version, comparer champion et challenger sur le même jeu
-de test, déplacer l'alias ``@champion`` (promotion ou retour arrière).
+Le modèle servi par l'API n'est jamais désigné par un numéro de version écrit en dur, mais
+par l'alias ``@champion``. Promouvoir un modèle (ou revenir en arrière) revient à déplacer
+cet alias : l'API n'a pas besoin d'être redéployée.
+
+Chaque version porte en *tags* ce dont l'API a besoin pour décider : son seuil métier et la
+version des données sur lesquelles elle a été entraînée.
 """
+
+from __future__ import annotations
+
+import mlflow
+from mlflow import MlflowClient
+from mlflow.entities.model_registry import ModelVersion
+from mlflow.exceptions import MlflowException
+
+from mlops.config import settings
+
+THRESHOLD_TAG = "threshold"
+DATA_VERSION_TAG = "data_version"
+REASON_TAG = "promotion_reason"
+
+
+def client() -> MlflowClient:
+    """Client MLflow pointé sur le serveur de la configuration."""
+    mlflow.set_tracking_uri(settings.mlflow_tracking_uri)
+    return MlflowClient()
+
+
+def model_uri(version: str | int) -> str:
+    """URI d'une version précise (``models:/credit-scoring/3``)."""
+    return f"models:/{settings.model_name}/{version}"
+
+
+def get_champion() -> ModelVersion | None:
+    """Version qui porte l'alias ``@champion``, ou ``None`` s'il n'y en a pas encore."""
+    try:
+        return client().get_model_version_by_alias(settings.model_name, settings.model_alias)
+    except MlflowException:
+        return None
+
+
+def tag_version(version: str | int, tags: dict[str, object]) -> None:
+    c = client()
+    for key, value in tags.items():
+        c.set_model_version_tag(settings.model_name, str(version), key, str(value))
+
+
+def set_champion(version: str | int, reason: str) -> None:
+    """Pose l'alias ``@champion`` sur ``version`` (promotion ou retour arrière)."""
+    client().set_registered_model_alias(settings.model_name, settings.model_alias, str(version))
+    tag_version(version, {REASON_TAG: reason})
+
+
+def threshold_of(version: ModelVersion) -> float:
+    """Seuil métier propre à une version (défaut de la configuration s'il manque)."""
+    return float(version.tags.get(THRESHOLD_TAG, settings.decision_threshold))

@@ -74,7 +74,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 - [x] Lancer le serveur MLflow (backend SQLite, artefacts locaux) : `docker compose up -d`, image `mlflow:v3.18.0` (même version que le client), artefacts servis par le serveur (`--serve-artifacts`), accès limité à `localhost` et au nom `mlflow` (`--allowed-hosts`)
 - [x] Faire passer toutes les adresses par la configuration (`MLFLOW_TRACKING_URI`, `DATABASE_URL`) pour préparer les paliers 2 et 3 : `mlops/config.py` + `.env.example` (ajout de `MLFLOW_EXPERIMENT`, `JOURNAL_ENABLED`, `ADMIN_TOKEN`)
-- [ ] Entraîner le modèle initial, l'enregistrer et lui poser l'alias `@champion` (`mlops/training.py`, `mlops/registry.py`)
+- [x] Entraîner le modèle initial, l'enregistrer et lui poser l'alias `@champion` (`mlops/training.py`, `mlops/registry.py`) : version 1, AUC 0,759, coût 0,518, seuil 0,47 (calibration 20 % de la référence). Chaque version porte son seuil et l'empreinte DVC de ses données ; le run garde réglages, métriques et commit
 - [ ] Faire charger `models:/credit-scoring@champion` par l'API, avec un rechargement à chaud (`app/`)
 - [ ] Journaliser les prédictions dans Postgres (repris du P8)
 

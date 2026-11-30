@@ -16,46 +16,15 @@ Usage ::
 
 from __future__ import annotations
 
-import lightgbm as lgb
-import numpy as np
 import pandas as pd
 from scipy.stats import ks_2samp
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 
 from mlops.config import settings
-from mlops.data import FEATURES, ID_COL, TARGET_COL, load_reference
-
-LGBM_PARAMS = dict(
-    n_estimators=400,
-    learning_rate=0.05,
-    num_leaves=31,
-    min_child_samples=50,
-    subsample=0.8,
-    subsample_freq=1,
-    colsample_bytree=0.8,
-    class_weight="balanced",
-    random_state=42,
-    verbose=-1,
-)
-
-
-def business_cost(y: np.ndarray, proba: np.ndarray, threshold: float) -> float:
-    """Coût métier moyen par demande : (10 × FN + 1 × FP) / n."""
-    pred = proba >= threshold
-    fn = np.sum(~pred & (y == 1))
-    fp = np.sum(pred & (y == 0))
-    return float(settings.cost_fn * fn + settings.cost_fp * fp) / len(y)
-
-
-def best_threshold(y: np.ndarray, proba: np.ndarray) -> float:
-    """Seuil de décision qui minimise le coût métier."""
-    grid = np.linspace(0.05, 0.95, 91)
-    return float(grid[np.argmin([business_cost(y, proba, t) for t in grid])])
-
-
-def fit(df: pd.DataFrame) -> lgb.LGBMClassifier:
-    return lgb.LGBMClassifier(**LGBM_PARAMS).fit(df[FEATURES], df[TARGET_COL])
+from mlops.data import ID_COL, TARGET_COL, load_reference
+from mlops.metrics import best_threshold, business_cost
+from mlops.training import features_matrix, fit
 
 
 def load_labeled_batch(k: int) -> pd.DataFrame:
@@ -71,7 +40,7 @@ def main() -> None:
         reference, test_size=0.2, stratify=reference[TARGET_COL], random_state=42
     )
     champion = fit(train)
-    p_valid = champion.predict_proba(valid[FEATURES])[:, 1]
+    p_valid = champion.predict_proba(features_matrix(valid))[:, 1]
     y_valid = valid[TARGET_COL].to_numpy()
     threshold = best_threshold(y_valid, p_valid)
     print(
@@ -88,7 +57,7 @@ def main() -> None:
     print("|---|---|---|---|---|---|")
     for k, batch in batches.items():
         y = batch[TARGET_COL].to_numpy()
-        p = champion.predict_proba(batch[FEATURES])[:, 1]
+        p = champion.predict_proba(features_matrix(batch))[:, 1]
         ks_p = ks_2samp(p_valid, p).pvalue
         row = (
             f"| {k} | {roc_auc_score(y, p):.3f} | {business_cost(y, p, threshold):.3f} "
@@ -99,9 +68,9 @@ def main() -> None:
             challenger = fit(pd.concat([reference, batches[k - 2], batches[k - 1]]))
             last = batches[k - 1]
             t_ch = best_threshold(
-                last[TARGET_COL].to_numpy(), challenger.predict_proba(last[FEATURES])[:, 1]
+                last[TARGET_COL].to_numpy(), challenger.predict_proba(features_matrix(last))[:, 1]
             )
-            p_ch = challenger.predict_proba(batch[FEATURES])[:, 1]
+            p_ch = challenger.predict_proba(features_matrix(batch))[:, 1]
             row += f" {roc_auc_score(y, p_ch):.3f} | {business_cost(y, p_ch, t_ch):.3f} |"
         else:
             row += " — | — |"
