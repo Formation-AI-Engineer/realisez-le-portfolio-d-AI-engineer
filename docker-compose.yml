@@ -1,0 +1,33 @@
+# Infrastructure locale (palier 1).
+#
+#   docker compose up -d     → serveur MLflow sur http://localhost:5000
+#   docker compose down      → arrêt (les données sont conservées dans les volumes)
+#
+# Les services seront complétés au fil des étapes (Postgres, API, dashboard).
+services:
+  # Serveur MLflow : suivi des entraînements + Model Registry (alias @champion).
+  # - backend SQLite : runs, versions de modèles et alias ;
+  # - artefacts (fichiers des modèles) servis par le serveur lui-même (--serve-artifacts) :
+  #   les clients (entraînement, API) n'ont besoin que de l'URL, pas d'un disque partagé.
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0 # même version que le client (uv.lock)
+    container_name: p15-mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --serve-artifacts
+      --allowed-hosts localhost:*,127.0.0.1:*,mlflow:*
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  mlflow-data:

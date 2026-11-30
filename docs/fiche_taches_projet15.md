@@ -72,7 +72,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Étape 2 — Registre et API (semaine 1, 6 h)
 
-- [ ] Lancer le serveur MLflow (backend SQLite, artefacts locaux)
+- [x] Lancer le serveur MLflow (backend SQLite, artefacts locaux) : `docker compose up -d`, image `mlflow:v3.18.0` (même version que le client), artefacts servis par le serveur (`--serve-artifacts`), accès limité à `localhost` et au nom `mlflow` (`--allowed-hosts`)
 - [ ] Faire passer toutes les adresses par la configuration (`MLFLOW_TRACKING_URI`, `DATABASE_URL`) pour préparer les paliers 2 et 3
 - [ ] Entraîner le modèle initial, l'enregistrer et lui poser l'alias `@champion` (`mlops/training.py`, `mlops/registry.py`)
 - [ ] Faire charger `models:/credit-scoring@champion` par l'API, avec un rechargement à chaud (`app/`)

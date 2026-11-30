@@ -68,4 +68,10 @@ Les paramètres du scénario (tailles, graine, lot de début de dérive) sont da
 Le scénario de dérive et sa calibration sont décrits dans la
 [fiche de suivi](docs/fiche_taches_projet15.md#étape-1--données-et-versionnage-semaine-1-6-h).
 
-*(Les commandes de lancement — MLflow, API, boucle, dashboard — seront ajoutées au fil des étapes.)*
+## Lancement
+
+```bash
+docker compose up -d   # serveur MLflow sur http://localhost:5000 (suivi + Model Registry)
+```
+
+*(Les commandes de l'API, de la boucle et du dashboard seront ajoutées au fil des étapes.)*
