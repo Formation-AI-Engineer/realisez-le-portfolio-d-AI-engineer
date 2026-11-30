@@ -24,6 +24,10 @@ def _env(name: str, default: str) -> str:
     return os.environ.get(name, default)
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    return _env(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
 # Paramètres versionnés (scénario simulé) : une seule source, lue aussi par DVC.
 _SCENARIO = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))["scenario"]
 
@@ -55,10 +59,18 @@ class Paths:
 
 @dataclass(frozen=True)
 class Settings:
+    # MLflow : suivi des entraînements et Model Registry.
     mlflow_tracking_uri: str = _env("MLFLOW_TRACKING_URI", "http://localhost:5000")
+    experiment_name: str = _env("MLFLOW_EXPERIMENT", "credit-scoring")
     model_name: str = _env("MODEL_NAME", "credit-scoring")
     model_alias: str = _env("MODEL_ALIAS", "champion")
+
+    # Journal des prédictions (Postgres), désactivable (tests, démo sans base).
     database_url: str = _env("DATABASE_URL", "postgresql://scoring:scoring@localhost:5432/scoring")
+    journal_enabled: bool = _env_bool("JOURNAL_ENABLED", True)
+
+    # Jeton exigé par POST /admin/reload (en-tête X-Admin-Token). Vide = pas de contrôle (local).
+    admin_token: str = _env("ADMIN_TOKEN", "")
 
     # Seuil métier repris du Projet 6 (FN = 10 × FP), recalculé à chaque entraînement.
     decision_threshold: float = float(_env("DECISION_THRESHOLD", "0.49"))
