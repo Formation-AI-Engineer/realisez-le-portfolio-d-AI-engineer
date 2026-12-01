@@ -46,6 +46,7 @@ def test_full_replay(small_scenario):
     last = reports[-1]
     assert last.score_p_value < 0.05 and "EXT_SOURCE_2" in last.drifted_features
     assert last.retrain, last.trigger_reason
+    assert last.auc_drop is not None and last.cost_increase is not None
     assert last.challenger_version is not None and last.promoted is not None
     challenger = registry.client().get_model_version(
         small_scenario.model_name, last.challenger_version

@@ -117,7 +117,28 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     | 9 | 8 (v5) | 0,737 | 0,604 | 4e-294 | v6 promue (0,561 contre 0,607) |
 
     - Lecture : sans boucle, le champion v1 finissait à AUC 0,693 / coût 0,766 sur le lot 8 ; avec la boucle, le modèle en service garde une AUC ≥ 0,737 et un coût ≤ 0,606. Pas de refus dans ce rejeu ; les cycles 7–8 montrent que la condition de performance évite des réentraînements quand la dérive est sans conséquence.
-- [ ] Calibrer les seuils sur les lots 1 et 2
+- [x] Calibrer les seuils sur les lots 1 et 2 (`scripts/calibrate_trigger.py`)
+    - **D6 — Seuils de déclenchement = 95e centile du hasard.** Le modèle initial note les lots 1 et 2 (sans dérive) ; 1 000 lots fictifs de 25 000 demandes sont tirés avec remise (*bootstrap*) ; pour chacun, écart à la performance de base (AUC 0,759, coût 0,518). Une baisse au-delà du 95e centile a moins de 5 % de chances d'être due au seul hasard d'un lot.
+
+    | Écart (lots 1–2) | moyenne | écart-type | 95e centile | max |
+    |---|---|---|---|---|
+    | baisse d'AUC | +0,003 | 0,006 | **0,013** | 0,019 |
+    | hausse du coût | +0,019 | 0,010 | **0,035** | 0,053 |
+
+    - Lecture : même sans dérive, le coût d'un lot dépasse en moyenne de 0,019 celui de la base, car le seuil métier a été choisi sur le jeu de calibration (base un peu optimiste). Le 95e centile en tient compte. Seuils retenus dans `params.yaml` : `max_auc_drop = 0,013` (au lieu de 0,01), `max_cost_increase = 0,035` (au lieu de 0,03).
+    - Rejeu complet avec ces seuils (`--all --local`, 327 s) : mêmes décisions et mêmes chiffres qu'au premier rejeu (le scénario est reproductible). Écarts à la base de la version servie :
+
+    | Cycle | Baisse d'AUC | Hausse du coût | Décision |
+    |---|---|---|---|
+    | 2–3 | 0,003–0,004 | 0,019–0,020 | rien (pas de dérive non plus) |
+    | 4 | 0,011 | **0,040** | réentraînement (coût), promotion |
+    | 5 | 0,004 | **0,059** | réentraînement (coût), promotion |
+    | 6 | **0,025** | **0,084** | réentraînement, promotion |
+    | 7 | 0,006 | 0,016 | rien |
+    | 8 | −0,005 | 0,029 | rien |
+    | 9 | 0,008 | **0,058** | réentraînement (coût), promotion |
+
+    - Limite à noter pour le rapport : le cycle 4 déclenche avec une marge faible (0,040 contre 0,035), et le gain du challenger y est faible aussi (coût −0,015). Les écarts ensuite sont nets. Les écarts de chaque cycle sont maintenant tracés (`auc_drop`, `cost_increase` dans les runs de suivi et `cycles.jsonl`).
 
 ## Étape 4 — Dashboard, tests, documentation (semaine 2, 6 h)
 

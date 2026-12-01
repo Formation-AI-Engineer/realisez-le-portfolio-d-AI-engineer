@@ -56,6 +56,8 @@ class CycleReport:
     score_p_value: float | None = None
     drifted_features: list[str] = field(default_factory=list)
     drift_share: float | None = None
+    auc_drop: float | None = None  # écarts à la performance de base de la version servie
+    cost_increase: float | None = None
     retrain: bool = False
     trigger_reason: str = ""
     challenger_version: str | None = None
@@ -172,6 +174,8 @@ def _log_cycle(report: CycleReport, experiment: str) -> None:
             **report.performance,
             "score_p_value": report.score_p_value,
             "drift_share": report.drift_share,
+            "auc_drop": report.auc_drop,
+            "cost_increase": report.cost_increase,
             "retrain": float(report.retrain),
             "promoted": None if report.promoted is None else float(report.promoted),
             "scored_refusal_rate": report.scored_refusal_rate,
@@ -200,6 +204,7 @@ def run_cycle(k: int, client: httpx.Client, replay: str, experiment: str) -> Cyc
 
         trigger = retraining.should_retrain(drift, performance, registry.baseline_of(served))
         report.retrain, report.trigger_reason = trigger.retrain, trigger.reason
+        report.auc_drop, report.cost_increase = trigger.auc_drop, trigger.cost_increase
         if trigger.retrain:
             challenger = retraining.train_challenger(k, experiment, tags={REPLAY_TAG: replay})
             decision = promotion.decide(challenger, registry.get_champion())

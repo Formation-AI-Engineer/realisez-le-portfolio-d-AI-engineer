@@ -6,10 +6,11 @@ scenario:
   batch_size: 25000
   drift_start_batch: 3     # la dérive commence à ce lot, puis croît jusqu'au dernier
 
-# Règles de la boucle (étape 3). Seuils de dégradation provisoires : ils seront calibrés
-# sur les lots 1 et 2 (tâche 6). Non suivis par l'étape prepare : les changer ne régénère pas les données.
+# Règles de la boucle (étape 3). Non suivies par l'étape prepare : les changer ne régénère pas
+# les données. Seuils de dégradation calibrés sur les lots 1 et 2, sans dérive
+# (scripts/calibrate_trigger.py : 95e centile de 1 000 lots tirés par bootstrap).
 loop:
-  max_auc_drop: 0.01        # baisse d'AUC tolérée par rapport à la performance de base du champion
-  max_cost_increase: 0.03   # hausse du coût métier tolérée (même unité que le coût)
+  max_auc_drop: 0.013       # baisse d'AUC tolérée par rapport à la performance de base du champion
+  max_cost_increase: 0.035  # hausse du coût métier tolérée (même unité que le coût)
   test_share: 0.5           # part du dernier lot labellisé gardée comme jeu de test commun
   auc_tolerance: 0.005      # promotion : AUC du challenger au moins celle du champion moins cette marge
