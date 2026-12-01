@@ -95,7 +95,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Après une promotion, `POST /admin/reload` (adresse `API_URL`) ; si l'API ne répond pas, la promotion reste valable.
     - Retour arrière : `promotion.rollback()` rend `@champion` à la version remplacée (tag `compared_with`).
     - Vérifié de bout en bout (MLflow jetable, API sur un port de test) : lot 4, v2 promue (coût 0,548 contre 0,562) ; lot 8, v3 promue (0,558 contre 0,742) ; l'API passe de v1 à v2 puis v3 sans redémarrer ; le retour arrière la ramène à v2.
-- [ ] Rafraîchir la référence de dérive après une promotion (versionnée avec DVC)
+- [x] Rafraîchir la référence de dérive après une promotion, versionnée avec DVC (`mlops/drift_reference.py`)
+    - Fichier `data/drift_reference.parquet`, suivi par `dvc add` et poussé sur le stockage DVC à chaque changement ; son md5 est noté sur la version du modèle (tag `drift_reference_md5`).
+    - Modèle initial : les 20 % de calibration notés par v1. Après une promotion : le jeu de test commun noté par le nouveau champion (écrit **avant** de déplacer l'alias). Après un retour arrière : la référence de la version rétablie est reprise dans le cache DVC.
+    - Vérifié sur les vrais lots (MLflow jetable, vrai DVC) : au lot 4, avec la référence de v1, dérive du score + `EXT_SOURCE_2/3` + `AMT_ANNUITY` ; avec celle de v2 (moitié du lot 3), `AMT_ANNUITY` disparaît. La dérive du score reste détectée, car le scénario continue de dériver de lot en lot : c'est la condition de performance qui évite un réentraînement inutile. Le retour arrière remet le fichier de v1 (même md5). Le champion v1 du registre a reçu sa référence (md5 `f2eb0d7c`, identique : l'entraînement est reproductible).
 - [ ] `scripts/run_cycle.py` : rejouer un lot ou tout le scénario en une commande
 - [ ] Calibrer les seuils sur les lots 1 et 2
 

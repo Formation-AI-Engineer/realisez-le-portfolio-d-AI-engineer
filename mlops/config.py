@@ -49,6 +49,11 @@ class Paths:
         return self.data / "reference.parquet"
 
     @property
+    def drift_reference(self) -> Path:
+        """Référence de dérive du champion actuel (étape 3)."""
+        return self.data / "drift_reference.parquet"
+
+    @property
     def batches(self) -> Path:
         return self.data / "batches"
 

@@ -63,7 +63,7 @@ def test_better_challenger_is_promoted(mlflow_local):
 
     decision = promotion.decide(challenger, registry.get_champion())
     assert decision.promote, decision.reason
-    promotion.apply(decision, cycle="lot 4")
+    promotion.apply(decision, challenger, cycle="lot 4")
 
     champion = registry.get_champion()
     assert str(champion.version) == challenger.version
@@ -80,7 +80,7 @@ def test_worse_challenger_is_rejected(mlflow_local):
 
     decision = promotion.decide(challenger, registry.get_champion())
     assert not decision.promote
-    promotion.apply(decision, cycle="lot 4")
+    promotion.apply(decision, challenger, cycle="lot 4")
 
     assert str(registry.get_champion().version) == v1  # champion conservé
     rejected = registry.client().get_model_version(mlflow_local.model_name, challenger.version)
@@ -99,7 +99,7 @@ def test_rollback_restores_previous_champion(mlflow_local):
 
     challenger = _challenger(informative=True)
     decision = promotion.decide(challenger, registry.get_champion())
-    promotion.apply(replace(decision, promote=True), cycle="lot 4")
+    promotion.apply(replace(decision, promote=True), challenger, cycle="lot 4")
     assert str(registry.get_champion().version) == challenger.version
 
     assert promotion.rollback("incident") == v1

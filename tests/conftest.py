@@ -11,7 +11,7 @@ from mlflow import MlflowClient
 
 from app import journal
 from app import main as app_main
-from mlops import config, promotion, registry, retraining, training
+from mlops import config, drift_reference, promotion, registry, retraining, training
 from mlops.data import (
     AMOUNT_COLS,
     FEATURES,
@@ -63,9 +63,21 @@ def mlflow_local(tmp_path, monkeypatch, _empty_mlflow_db):
         experiment_name="tests",
         journal_enabled=False,
         admin_token="",
+        paths=config.Paths(data=tmp_path / "data"),
     )
-    for module in (registry, training, retraining, promotion, app_main, journal):
+    for module in (registry, training, retraining, promotion, drift_reference, app_main, journal):
         monkeypatch.setattr(module, "settings", s)
+
+    # DVC remplacé par un cache temporaire : les tests ne touchent ni data/ ni le dépôt.
+    cache = tmp_path / "dvc-cache"
+    monkeypatch.setattr(drift_reference, "DVC_CACHE", cache)
+
+    def fake_dvc_track(path):
+        md5 = drift_reference.file_md5(path)
+        drift_reference.cache_path(md5).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, drift_reference.cache_path(md5))
+
+    monkeypatch.setattr(drift_reference, "_dvc_track", fake_dvc_track)
     mlflow.set_tracking_uri(uri)
     mlflow.create_experiment("tests", artifact_location=(tmp_path / "artifacts").as_uri())
     return s

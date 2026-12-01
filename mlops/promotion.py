@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from mlflow.entities.model_registry import ModelVersion
 
-from mlops import registry
+from mlops import drift, drift_reference, registry
 from mlops.config import settings
 from mlops.data import TARGET_COL
 from mlops.metrics import evaluate
@@ -86,8 +86,12 @@ def decide(challenger: Challenger, champion: ModelVersion) -> PromotionDecision:
     )
 
 
-def apply(decision: PromotionDecision, cycle: str) -> None:
-    """Écrit la décision dans MLflow et, si le challenger gagne, lui donne ``@champion``."""
+def apply(decision: PromotionDecision, challenger: Challenger, cycle: str) -> None:
+    """Écrit la décision dans MLflow et, si le challenger gagne, lui donne ``@champion``.
+
+    Avant de déplacer l'alias, la référence de dérive du nouveau champion est écrite et
+    versionnée : le jeu de test commun, noté par le challenger.
+    """
     c = registry.client()
     version = c.get_model_version(settings.model_name, decision.challenger_version)
     for name, metrics in (("challenger", decision.challenger), ("champion", decision.champion)):
@@ -110,6 +114,10 @@ def apply(decision: PromotionDecision, cycle: str) -> None:
                 registry.BASELINE_AUC_TAG: decision.challenger["auc"],
                 registry.BASELINE_COST_TAG: decision.challenger["business_cost"],
             },
+        )
+        drift_reference.save(
+            drift.drift_reference(challenger.trained.model, challenger.data.test),
+            decision.challenger_version,
         )
         registry.set_champion(
             decision.challenger_version,
@@ -136,7 +144,8 @@ def notify_api() -> dict | None:
 def rollback(reason: str = "retour arrière manuel") -> str:
     """Rend ``@champion`` à la version que le champion actuel a remplacée. Renvoie sa version.
 
-    Rien n'est réentraîné ni redéployé : seul l'alias bouge (puis ``notify_api()``).
+    Rien n'est réentraîné ni redéployé : seul l'alias bouge (puis ``notify_api()``), et la
+    référence de dérive de la version rétablie est remise en place depuis le cache DVC.
     """
     current = registry.get_champion()
     if current is None:
@@ -146,4 +155,5 @@ def rollback(reason: str = "retour arrière manuel") -> str:
         raise LookupError(f"la version {current.version} n'a remplacé aucune version")
     registry.set_champion(previous, reason=f"{reason} (version {current.version} retirée)")
     registry.tag_version(current.version, {registry.DECISION_TAG: "retirée"})
+    drift_reference.restore(registry.get_champion())  # la référence suit le champion
     return previous

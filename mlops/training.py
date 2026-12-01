@@ -180,6 +180,12 @@ def main() -> None:
         },
         tags={"cycle": "initial"},
     )
+    # Référence de dérive : les demandes de calibration, que le modèle n'a pas vues.
+    # Imports locaux : Evidently (extra « monitoring ») n'est pas requis par l'API.
+    from mlops import drift_reference
+    from mlops.drift import drift_reference as build_drift_reference
+
+    drift_reference.save(build_drift_reference(trained.model, calib_df), version)
     registry.set_champion(version, reason="modèle initial (référence)")
     m = trained.metrics
     print(
