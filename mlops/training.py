@@ -111,14 +111,16 @@ def log_and_register(
     run_name: str,
     data_params: dict[str, object],
     tags: dict[str, str] | None = None,
+    experiment: str | None = None,
 ) -> str:
     """Enregistre le run (réglages, métriques, données) et crée une version du modèle.
 
     Renvoie le numéro de la nouvelle version. L'alias ``@champion`` n'est pas déplacé ici :
-    c'est une décision séparée (promotion).
+    c'est une décision séparée (promotion). Les tags sont posés sur le run **et** sur la
+    version. ``experiment`` : expérience MLflow (défaut : celle de la configuration).
     """
     registry.client()
-    mlflow.set_experiment(settings.experiment_name)
+    mlflow.set_experiment(experiment or settings.experiment_name)
     X = features_matrix(train_df)
     example = X.dropna().head(3)
     with mlflow.start_run(run_name=run_name):
@@ -143,23 +145,16 @@ def log_and_register(
             registry.DATA_VERSION_TAG: data_params.get("data_version", "inconnue"),
             registry.BASELINE_AUC_TAG: trained.metrics["auc"],
             registry.BASELINE_COST_TAG: trained.metrics["business_cost"],
+            **(tags or {}),
         },
     )
     return version
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Entraîne le modèle initial et le promeut.")
-    parser.add_argument(
-        "--force", action="store_true", help="remplacer un @champion déjà en place"
-    )
-    args = parser.parse_args()
-
-    current = registry.get_champion()
-    if current is not None and not args.force:
-        print(f"Un @champion existe déjà (version {current.version}). Utiliser --force.")
-        return
-
+def train_initial(
+    experiment: str | None = None, tags: dict[str, str] | None = None
+) -> tuple[str, TrainedModel]:
+    """Modèle initial : entraîné sur la référence, enregistré, puis promu ``@champion``."""
     reference = load_reference()
     train_df, calib_df = train_test_split(
         reference,
@@ -178,7 +173,8 @@ def main() -> None:
             "train_rows": len(train_df),
             "calibration_rows": len(calib_df),
         },
-        tags={"cycle": "initial"},
+        tags={"cycle": "initial", **(tags or {})},
+        experiment=experiment,
     )
     # Référence de dérive : les demandes de calibration, que le modèle n'a pas vues.
     # Imports locaux : Evidently (extra « monitoring ») n'est pas requis par l'API.
@@ -187,6 +183,22 @@ def main() -> None:
 
     drift_reference.save(build_drift_reference(trained.model, calib_df), version)
     registry.set_champion(version, reason="modèle initial (référence)")
+    return version, trained
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Entraîne le modèle initial et le promeut.")
+    parser.add_argument(
+        "--force", action="store_true", help="remplacer un @champion déjà en place"
+    )
+    args = parser.parse_args()
+
+    current = registry.get_champion()
+    if current is not None and not args.force:
+        print(f"Un @champion existe déjà (version {current.version}). Utiliser --force.")
+        return
+
+    version, trained = train_initial()
     m = trained.metrics
     print(
         f"Version {version} -> @{settings.model_alias} : AUC {m['auc']:.3f}, "

@@ -99,7 +99,24 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Fichier `data/drift_reference.parquet`, suivi par `dvc add` et poussé sur le stockage DVC à chaque changement ; son md5 est noté sur la version du modèle (tag `drift_reference_md5`).
     - Modèle initial : les 20 % de calibration notés par v1. Après une promotion : le jeu de test commun noté par le nouveau champion (écrit **avant** de déplacer l'alias). Après un retour arrière : la référence de la version rétablie est reprise dans le cache DVC.
     - Vérifié sur les vrais lots (MLflow jetable, vrai DVC) : au lot 4, avec la référence de v1, dérive du score + `EXT_SOURCE_2/3` + `AMT_ANNUITY` ; avec celle de v2 (moitié du lot 3), `AMT_ANNUITY` disparaît. La dérive du score reste détectée, car le scénario continue de dériver de lot en lot : c'est la condition de performance qui évite un réentraînement inutile. Le retour arrière remet le fichier de v1 (même md5). Le champion v1 du registre a reçu sa référence (md5 `f2eb0d7c`, identique : l'entraînement est reproductible).
-- [ ] `scripts/run_cycle.py` : rejouer un lot ou tout le scénario en une commande
+- [x] `scripts/run_cycle.py` : rejouer un lot ou tout le scénario en une commande (orchestration dans `mlops/cycle.py`)
+    - Cycle du lot k : évaluer le lot k−1 (journal Postgres + labels arrivés : performance au seuil de la version qui a servi, dérive par rapport à **sa** référence, rapport Evidently HTML) → règle de déclenchement → challenger, promotion ou refus, rechargement de l'API → envoi du lot k à l'API (`POST /predict/batch`, journalisé). Le cycle N + 1 évalue le dernier lot sans en servir de nouveau.
+    - `--all` : journal vidé, nouveau modèle initial, cycles 1 à 9. `--batch k` : un cycle du rejeu en cours (lu sur le tag `replay` du champion). `--rollback`. `--local` : API dans le processus (sans uvicorn).
+    - **D5 — Un rejeu = une expérience MLflow** (`credit-scoring-rejeu-<date>`), le nom du modèle ne change pas : l'API sert `credit-scoring@champion` et un autre nom l'obligerait à redémarrer. Les versions portent le tag `replay`. Chaque cycle est un run MLflow de suivi (`role=monitoring` : métriques, décision, rapport HTML) et une ligne de `reports/<rejeu>/cycles.jsonl` (sources du dashboard).
+    - Premier rejeu complet (API réelle, MLflow, Postgres), 291 s, seuils provisoires :
+
+    | Cycle | Lot évalué (version) | AUC | Coût | KS p | Décision |
+    |---|---|---|---|---|---|
+    | 2 | 1 (v2) | 0,756 | 0,537 | 0,54 | rien |
+    | 3 | 2 (v2) | 0,757 | 0,537 | 0,66 | rien |
+    | 4 | 3 (v2) | 0,749 | 0,557 | 2e-173 | v3 promue (coût 0,548 contre 0,562) |
+    | 5 | 4 (v3) | 0,752 | 0,606 | 7e-99 | v4 promue (0,507 contre 0,591) |
+    | 6 | 5 (v4) | 0,740 | 0,592 | 6e-88 | v5 promue (0,546 contre 0,580) |
+    | 7 | 6 (v5) | 0,739 | 0,562 | 3e-53 | rien : dérive, mais performance dans la tolérance |
+    | 8 | 7 (v5) | 0,750 | 0,575 | 5e-156 | rien : idem (coût +0,029, seuil 0,03) |
+    | 9 | 8 (v5) | 0,737 | 0,604 | 4e-294 | v6 promue (0,561 contre 0,607) |
+
+    - Lecture : sans boucle, le champion v1 finissait à AUC 0,693 / coût 0,766 sur le lot 8 ; avec la boucle, le modèle en service garde une AUC ≥ 0,737 et un coût ≤ 0,606. Pas de refus dans ce rejeu ; les cycles 7–8 montrent que la condition de performance évite des réentraînements quand la dérive est sans conséquence.
 - [ ] Calibrer les seuils sur les lots 1 et 2
 
 ## Étape 4 — Dashboard, tests, documentation (semaine 2, 6 h)

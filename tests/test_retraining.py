@@ -4,11 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from mlops import data, registry, retraining
-from mlops.config import Paths
-from mlops.data import BATCH_COL, ID_COL, TARGET_COL
+from mlops import registry, retraining
+from mlops.data import BATCH_COL, ID_COL
 from mlops.drift import DriftResult
-from tests.conftest import fake_labeled
 
 BASELINE = {"auc": 0.76, "business_cost": 0.52}
 DRIFT = DriftResult(score_p_value=1e-10)
@@ -35,22 +33,6 @@ def test_trigger_reports_degradation():
     assert decision.auc_drop == pytest.approx(0.02)
     assert decision.cost_increase == pytest.approx(0.08)
     assert "AUC" in decision.reason and "coût" in decision.reason
-
-
-@pytest.fixture
-def scenario_files(tmp_path, monkeypatch):
-    """Référence et 3 lots factices écrits sur disque, comme ceux de ``mlops.data``."""
-    paths = Paths(data=tmp_path)
-    paths.batches.mkdir()
-    fake_labeled(800, 0).to_parquet(paths.reference, index=False)
-    for k in (1, 2, 3):
-        batch = fake_labeled(400, k)
-        batch.insert(1, BATCH_COL, k)
-        batch.drop(columns=[TARGET_COL]).to_parquet(paths.batch_features(k), index=False)
-        batch[[ID_COL, TARGET_COL]].to_parquet(paths.batch_labels(k), index=False)
-    for module in (data, retraining):
-        monkeypatch.setattr(module, "settings", replace(module.settings, paths=paths))
-    return paths
 
 
 def test_challenger_data_respects_label_delay(scenario_files):

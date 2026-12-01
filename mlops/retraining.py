@@ -121,7 +121,9 @@ class Challenger:
     data: ChallengerData
 
 
-def train_challenger(current_batch: int) -> Challenger:
+def train_challenger(
+    current_batch: int, experiment: str | None = None, tags: dict[str, str] | None = None
+) -> Challenger:
     """Entraîne le challenger et l'enregistre dans le Model Registry, **sans le promouvoir**."""
     data = challenger_data(current_batch)
     trained = train(data.train, data.calib)
@@ -140,6 +142,7 @@ def train_challenger(current_batch: int) -> Challenger:
             "calibration_rows": len(data.calib),
             "test_rows": len(data.test),
         },
-        tags={"cycle": f"lot {current_batch}", "role": "challenger"},
+        tags={"cycle": f"lot {current_batch}", "role": "challenger", **(tags or {})},
+        experiment=experiment,
     )
     return Challenger(version, trained, data)

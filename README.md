@@ -74,6 +74,15 @@ Le scénario de dérive et sa calibration sont décrits dans la
 docker compose up -d                 # MLflow (http://localhost:5000) + Postgres (journal des prédictions)
 uv run python -m mlops.training      # modèle initial, enregistré et promu @champion
 uv run uvicorn app.main:app --port 8080   # API : http://localhost:8080/docs
+
+# Boucle MLOps (dans un autre terminal, API lancée)
+uv run python scripts/run_cycle.py --all        # rejoue tout le scénario de zéro (~5 min)
+uv run python scripts/run_cycle.py --batch 4    # un seul cycle
+uv run python scripts/run_cycle.py --rollback   # rend @champion à la version précédente
 ```
 
-*(Les commandes de l'API, de la boucle et du dashboard seront ajoutées au fil des étapes.)*
+Sans API lancée, `--local` fait tourner l'API dans le processus de la boucle. Chaque rejeu a
+son expérience MLflow (`credit-scoring-rejeu-<date>`) ; les rapports de dérive Evidently et le
+résumé des cycles sont écrits dans `reports/<rejeu>/`.
+
+*(Les commandes du dashboard seront ajoutées à l'étape 4.)*

@@ -1,7 +1,6 @@
 """Tests du journal des prédictions (Postgres)."""
 
 import math
-import os
 from dataclasses import replace
 
 import numpy as np
@@ -16,10 +15,6 @@ from mlops import registry, training
 from mlops.data import FEATURES
 from tests.conftest import fake_labeled
 from tests.test_api import _payload
-
-DB_URL = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql://scoring:scoring@localhost:5432/scoring"
-)
 
 
 def test_clean_replaces_nan_by_null():
@@ -60,26 +55,6 @@ def test_unreachable_database_is_best_effort(monkeypatch):
     )
     assert ok is False
     journal.close()
-
-
-@pytest.fixture
-def postgres_journal(monkeypatch):
-    """Journal branché sur un vrai Postgres, dans une table de test (ignoré sans base)."""
-    try:
-        psycopg.connect(DB_URL, connect_timeout=2).close()
-    except psycopg.OperationalError:
-        pytest.skip("Postgres injoignable (docker compose up -d db)")
-    monkeypatch.setattr(journal, "TABLE", "predictions_test")
-    monkeypatch.setattr(
-        journal, "settings", replace(journal.settings, journal_enabled=True, database_url=DB_URL)
-    )
-    journal.close()
-    with psycopg.connect(DB_URL, autocommit=True) as conn:
-        conn.execute("DROP TABLE IF EXISTS predictions_test")
-    yield DB_URL
-    journal.close()
-    with psycopg.connect(DB_URL, autocommit=True) as conn:
-        conn.execute("DROP TABLE IF EXISTS predictions_test")
 
 
 def test_batch_is_journaled_with_model_version(mlflow_local, postgres_journal, monkeypatch):
