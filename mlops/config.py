@@ -29,7 +29,9 @@ def _env_bool(name: str, default: bool) -> bool:
 
 
 # Paramètres versionnés (scénario simulé) : une seule source, lue aussi par DVC.
-_SCENARIO = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))["scenario"]
+_PARAMS = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
+_SCENARIO = _PARAMS["scenario"]
+_LOOP = _PARAMS["loop"]
 
 
 @dataclass(frozen=True)
@@ -83,6 +85,11 @@ class Settings:
     n_batches: int = _SCENARIO["n_batches"]
     batch_size: int = _SCENARIO["batch_size"]
     drift_start_batch: int = _SCENARIO["drift_start_batch"]
+
+    # Règles de la boucle (étape 3) : lues dans params.yaml.
+    max_auc_drop: float = _LOOP["max_auc_drop"]
+    max_cost_increase: float = _LOOP["max_cost_increase"]
+    test_share: float = _LOOP["test_share"]
 
     paths: Paths = Paths()
 

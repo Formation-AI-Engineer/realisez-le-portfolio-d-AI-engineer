@@ -5,7 +5,9 @@ par l'alias ``@champion``. Promouvoir un modèle (ou revenir en arrière) revien
 cet alias : l'API n'a pas besoin d'être redéployée.
 
 Chaque version porte en *tags* ce dont l'API a besoin pour décider : son seuil métier et la
-version des données sur lesquelles elle a été entraînée.
+version des données sur lesquelles elle a été entraînée. Elle porte aussi sa **performance de
+base** (AUC et coût mesurés à l'entraînement) : la boucle s'en sert pour juger si le modèle se
+dégrade en production.
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ from mlops.config import settings
 THRESHOLD_TAG = "threshold"
 DATA_VERSION_TAG = "data_version"
 REASON_TAG = "promotion_reason"
+BASELINE_AUC_TAG = "baseline_auc"
+BASELINE_COST_TAG = "baseline_cost"
 
 
 def client() -> MlflowClient:
@@ -56,3 +60,14 @@ def set_champion(version: str | int, reason: str) -> None:
 def threshold_of(version: ModelVersion) -> float:
     """Seuil métier propre à une version (défaut de la configuration s'il manque)."""
     return float(version.tags.get(THRESHOLD_TAG, settings.decision_threshold))
+
+
+def baseline_of(version: ModelVersion) -> dict[str, float]:
+    """Performance de base d'une version : ses tags, sinon les métriques de son run MLflow."""
+    if BASELINE_AUC_TAG in version.tags and BASELINE_COST_TAG in version.tags:
+        return {
+            "auc": float(version.tags[BASELINE_AUC_TAG]),
+            "business_cost": float(version.tags[BASELINE_COST_TAG]),
+        }
+    metrics = client().get_run(version.run_id).data.metrics
+    return {"auc": metrics["auc"], "business_cost": metrics["business_cost"]}

@@ -141,6 +141,8 @@ def log_and_register(
         {
             registry.THRESHOLD_TAG: trained.threshold,
             registry.DATA_VERSION_TAG: data_params.get("data_version", "inconnue"),
+            registry.BASELINE_AUC_TAG: trained.metrics["auc"],
+            registry.BASELINE_COST_TAG: trained.metrics["business_cost"],
         },
     )
     return version

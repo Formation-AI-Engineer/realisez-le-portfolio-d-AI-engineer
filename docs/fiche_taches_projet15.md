@@ -84,7 +84,11 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - **D3 — Deux mesures de dérive.** Score prédit : test KS, dérive si p < 0,05 (signal de déclenchement). Features : distance (Wasserstein pour les colonnes continues, Jensen-Shannon pour les 4 colonnes discrètes), dérive au-delà de 0,1 (diagnostic). Référence de dérive : demandes non vues à l'entraînement du champion, avec son score.
     - Contrainte technique : Evidently 0.7.23 est incompatible avec pandas 3.1 → `pandas<3.1` dans `pyproject.toml`.
     - Vérifié avec le champion v1 : aucune alerte aux lots 1–2 ; dès le lot 3, dérive du score (p ≈ 10⁻¹⁷³) et de `EXT_SOURCE_2/3` ; à partir du lot 4, les montants (inflation) mais jamais les ratios (témoin). ~2 s par lot.
-- [ ] Règle de déclenchement, puis réentraînement du challenger
+- [x] Règle de déclenchement, puis réentraînement du challenger (`mlops/retraining.py`, seuils dans `params.yaml`, section `loop`)
+    - Règle : au lot k, sur le lot k−1 dont les labels arrivent, réentraîner si dérive du score (p < 0,05) **et** (baisse d'AUC > 0,01 **ou** hausse du coût > 0,03) par rapport à la performance de base du champion (tags `baseline_auc` / `baseline_cost` de la version, sinon métriques de son run). Seuils provisoires, calibrés à la tâche 6.
+    - **D4 — Données du challenger.** Le dernier lot labellisé est coupé en deux : une moitié devient le jeu de test commun (champion vs challenger, jamais vue à l'entraînement). Données récentes = lot k−2 + l'autre moitié ; 20 % servent à choisir le seuil, le reste s'ajoute à la référence. Choix comparé à deux variantes (seuil sur 20 % de tout le jeu, ou sur la moitié du dernier lot hors entraînement) : c'est le meilleur coût aux lots 6 et 8 (0,546 et 0,558, contre 0,584 / 0,591 et 0,566 / 0,564).
+    - Le challenger est enregistré dans le Model Registry sans être promu (tags `cycle`, `role=challenger`, version des données = empreintes DVC de la référence et des lots).
+    - Vérifié avec le champion v1 : pas de déclenchement aux lots 2–3, déclenchement du lot 4 au lot 8. Challenger au lot 4 : AUC 0,756 / coût 0,548 contre 0,748 / 0,562 pour le champion ; au lot 8 : 0,751 / 0,558 contre 0,706 / 0,734. ~10 s par entraînement.
 - [ ] Comparaison champion/challenger sur le même jeu de test, promotion ou refus
 - [ ] Rafraîchir la référence de dérive après une promotion (versionnée avec DVC)
 - [ ] `scripts/run_cycle.py` : rejouer un lot ou tout le scénario en une commande
