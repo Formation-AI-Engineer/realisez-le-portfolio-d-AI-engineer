@@ -80,7 +80,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Étape 3 — Boucle de réentraînement (semaine 2, 10 h)
 
-- [ ] Dérive (Evidently) et performance (AUC, coût métier) par lot (`mlops/drift.py`)
+- [x] Dérive (Evidently) et performance (AUC, coût métier) par lot (`mlops/drift.py`, lecture du journal dans `app/journal.py`)
+    - **D3 — Deux mesures de dérive.** Score prédit : test KS, dérive si p < 0,05 (signal de déclenchement). Features : distance (Wasserstein pour les colonnes continues, Jensen-Shannon pour les 4 colonnes discrètes), dérive au-delà de 0,1 (diagnostic). Référence de dérive : demandes non vues à l'entraînement du champion, avec son score.
+    - Contrainte technique : Evidently 0.7.23 est incompatible avec pandas 3.1 → `pandas<3.1` dans `pyproject.toml`.
+    - Vérifié avec le champion v1 : aucune alerte aux lots 1–2 ; dès le lot 3, dérive du score (p ≈ 10⁻¹⁷³) et de `EXT_SOURCE_2/3` ; à partir du lot 4, les montants (inflation) mais jamais les ratios (témoin). ~2 s par lot.
 - [ ] Règle de déclenchement, puis réentraînement du challenger
 - [ ] Comparaison champion/challenger sur le même jeu de test, promotion ou refus
 - [ ] Rafraîchir la référence de dérive après une promotion (versionnée avec DVC)

@@ -117,3 +117,23 @@ def test_batch_is_journaled_with_model_version(mlflow_local, postgres_journal, m
     first = rows[0][5]
     assert first["OWN_CAR_AGE"] is None or not math.isnan(first["OWN_CAR_AGE"])
     assert any(row[5]["OWN_CAR_AGE"] is None for row in rows)
+
+
+def test_read_batch_keeps_last_scoring(postgres_journal):
+    df = fake_labeled(5, 6)
+    for proba, version in ((0.2, "1"), (0.9, "2")):  # le lot 4 est noté deux fois
+        assert journal.log_predictions(
+            ids=df["SK_ID_CURR"].tolist(), batches=[4] * 5, features=df[FEATURES],
+            proba=np.full(5, proba), decisions=["accordé"] * 5, model_version=version,
+            threshold=0.5, latency_ms=1.0,
+        )
+    batch = journal.read_batch(4)
+    assert len(batch) == 5
+    assert set(batch["model_version"]) == {"2"}
+    assert batch["probability"].tolist() == [0.9] * 5
+    assert set(batch.columns[4:]) == set(FEATURES)
+    with pytest.raises(LookupError):
+        journal.read_batch(99)
+    journal.reset()
+    with pytest.raises(LookupError):
+        journal.read_batch(4)

@@ -9,7 +9,7 @@ dependencies = [
     # --- Modèle (repris des Projets 6 et 8) ---
     "lightgbm==4.6.0",
     "scikit-learn==1.7.2",
-    "pandas>=2.0.0",
+    "pandas>=2.0.0,<3.1",  # Evidently 0.7.23 utilise une fonction retirée en pandas 3.1
     "numpy>=1.26.0",
     "pyarrow>=23.0.1",
     # --- Cycle de vie du modèle (suivi + Model Registry) ---

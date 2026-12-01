@@ -144,3 +144,38 @@ def log_predictions(
     except Exception as exc:
         logger.warning("Écriture du journal impossible : %s", exc)
         return False
+
+
+# ------------------------------------------------------------------------- lecture
+
+
+def read_batch(batch: int) -> pd.DataFrame:
+    """Prédictions journalisées d'un lot : une ligne par demande, features dépliées.
+
+    Colonnes : ``SK_ID_CURR``, ``model_version``, ``probability``, ``threshold``, puis les
+    21 features telles que le modèle les a vues. Si une demande a été notée plusieurs fois
+    (lot rejoué), seule la dernière notation est gardée.
+    """
+    sql = f"""
+        SELECT DISTINCT ON (sk_id_curr)
+               sk_id_curr, model_version, probability, threshold, features
+        FROM {TABLE}
+        WHERE batch = %s
+        ORDER BY sk_id_curr, id DESC
+    """
+    with _get_pool().connection() as conn:
+        rows = conn.execute(sql, (batch,)).fetchall()
+    if not rows:
+        raise LookupError(f"aucune prédiction journalisée pour le lot {batch}")
+    head = pd.DataFrame(
+        [r[:4] for r in rows], columns=["SK_ID_CURR", "model_version", "probability", "threshold"]
+    )
+    features = pd.DataFrame([r[4] for r in rows], dtype="float64")
+    return pd.concat([head, features], axis=1)
+
+
+def reset() -> None:
+    """Vide le journal (rejeu complet du scénario)."""
+    if init():
+        with _get_pool().connection() as conn:
+            conn.execute(f"TRUNCATE {TABLE}")
