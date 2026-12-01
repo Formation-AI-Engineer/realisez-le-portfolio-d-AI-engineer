@@ -90,6 +90,10 @@ class Settings:
     max_auc_drop: float = _LOOP["max_auc_drop"]
     max_cost_increase: float = _LOOP["max_cost_increase"]
     test_share: float = _LOOP["test_share"]
+    auc_tolerance: float = _LOOP["auc_tolerance"]
+
+    # Adresse de l'API, prévenue après une promotion (POST /admin/reload).
+    api_url: str = _env("API_URL", "http://localhost:8080")
 
     paths: Paths = Paths()
 

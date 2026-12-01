@@ -89,7 +89,12 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - **D4 — Données du challenger.** Le dernier lot labellisé est coupé en deux : une moitié devient le jeu de test commun (champion vs challenger, jamais vue à l'entraînement). Données récentes = lot k−2 + l'autre moitié ; 20 % servent à choisir le seuil, le reste s'ajoute à la référence. Choix comparé à deux variantes (seuil sur 20 % de tout le jeu, ou sur la moitié du dernier lot hors entraînement) : c'est le meilleur coût aux lots 6 et 8 (0,546 et 0,558, contre 0,584 / 0,591 et 0,566 / 0,564).
     - Le challenger est enregistré dans le Model Registry sans être promu (tags `cycle`, `role=challenger`, version des données = empreintes DVC de la référence et des lots).
     - Vérifié avec le champion v1 : pas de déclenchement aux lots 2–3, déclenchement du lot 4 au lot 8. Challenger au lot 4 : AUC 0,756 / coût 0,548 contre 0,748 / 0,562 pour le champion ; au lot 8 : 0,751 / 0,558 contre 0,706 / 0,734. ~10 s par entraînement.
-- [ ] Comparaison champion/challenger sur le même jeu de test, promotion ou refus
+- [x] Comparaison champion/challenger sur le même jeu de test, promotion ou refus (`mlops/promotion.py`)
+    - Règle : promouvoir si coût du challenger < coût du champion **et** AUC du challenger ≥ AUC du champion − 0,005 (`auc_tolerance` dans `params.yaml`), chacun à son propre seuil, sur le jeu de test commun.
+    - La décision est toujours tracée : tags de la version (`decision` promu / refusé / retirée, `decision_reason`, `compared_with`) et métriques `test_champion_*` / `test_challenger_*` dans le run du challenger. À la promotion, la performance de base du nouveau champion devient celle du jeu de test.
+    - Après une promotion, `POST /admin/reload` (adresse `API_URL`) ; si l'API ne répond pas, la promotion reste valable.
+    - Retour arrière : `promotion.rollback()` rend `@champion` à la version remplacée (tag `compared_with`).
+    - Vérifié de bout en bout (MLflow jetable, API sur un port de test) : lot 4, v2 promue (coût 0,548 contre 0,562) ; lot 8, v3 promue (0,558 contre 0,742) ; l'API passe de v1 à v2 puis v3 sans redémarrer ; le retour arrière la ramène à v2.
 - [ ] Rafraîchir la référence de dérive après une promotion (versionnée avec DVC)
 - [ ] `scripts/run_cycle.py` : rejouer un lot ou tout le scénario en une commande
 - [ ] Calibrer les seuils sur les lots 1 et 2

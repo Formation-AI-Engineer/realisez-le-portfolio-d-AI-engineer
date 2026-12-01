@@ -22,6 +22,9 @@ from mlops.config import settings
 THRESHOLD_TAG = "threshold"
 DATA_VERSION_TAG = "data_version"
 REASON_TAG = "promotion_reason"
+DECISION_TAG = "decision"  # promu / refusé (challengers)
+DECISION_REASON_TAG = "decision_reason"
+COMPARED_WITH_TAG = "compared_with"  # version du champion affrontée
 BASELINE_AUC_TAG = "baseline_auc"
 BASELINE_COST_TAG = "baseline_cost"
 
@@ -35,6 +38,12 @@ def client() -> MlflowClient:
 def model_uri(version: str | int) -> str:
     """URI d'une version précise (``models:/credit-scoring/3``)."""
     return f"models:/{settings.model_name}/{version}"
+
+
+def load_model(version: str | int):
+    """Charge le modèle d'une version précise depuis le registre."""
+    client()
+    return mlflow.sklearn.load_model(model_uri(version))
 
 
 def get_champion() -> ModelVersion | None:
