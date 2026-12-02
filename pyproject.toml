@@ -26,12 +26,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Dérive, dashboard et versionnage des données — non requis par l'image de l'API.
+# Dérive et versionnage des données (boucle MLOps) — non requis par les images Docker.
 monitoring = [
     "evidently>=0.4.0",
+    "dvc>=3.0.0",
+]
+# Dashboard Streamlit (image `dashboard`, et Space Hugging Face au palier 2).
+dashboard = [
     "streamlit>=1.36.0",
     "plotly>=5.22.0",
-    "dvc>=3.0.0",
 ]
 dev = [
     "pytest>=8.0.0",

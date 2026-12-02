@@ -43,7 +43,7 @@ lot k ──► API FastAPI (@champion) ──► journal Postgres (+ labels du 
 Prérequis : **Python 3.10–3.12**, [`uv`](https://docs.astral.sh/uv/) et Docker.
 
 ```bash
-uv sync --extra dev --extra monitoring
+uv sync --extra dev --extra monitoring --extra dashboard
 cp .env.example .env.local
 uv run pytest
 ```
@@ -71,18 +71,20 @@ Le scénario de dérive et sa calibration sont décrits dans la
 ## Lancement
 
 ```bash
-docker compose up -d                 # MLflow (http://localhost:5000) + Postgres (journal des prédictions)
-uv run python -m mlops.training      # modèle initial, enregistré et promu @champion
-uv run uvicorn app.main:app --port 8080   # API : http://localhost:8080/docs
-
-# Boucle MLOps (dans un autre terminal, API lancée)
+docker compose up -d --build   # MLflow, Postgres, API et dashboard
 uv run python scripts/run_cycle.py --all        # rejoue tout le scénario de zéro (~5 min)
-uv run python scripts/run_cycle.py --batch 4    # un seul cycle
+uv run python scripts/run_cycle.py --batch 4    # un seul cycle du rejeu en cours
 uv run python scripts/run_cycle.py --rollback   # rend @champion à la version précédente
 ```
 
-Sans API lancée, `--local` fait tourner l'API dans le processus de la boucle. Chaque rejeu a
-son expérience MLflow (`credit-scoring-rejeu-<date>`) ; les rapports de dérive Evidently et le
-résumé des cycles sont écrits dans `reports/<rejeu>/`.
+| Service | Adresse | Rôle |
+|---|---|---|
+| MLflow | <http://localhost:5000> | suivi des entraînements, Model Registry (alias `@champion`) |
+| API | <http://localhost:8080/docs> | sert `@champion`, journalise chaque demande, rechargement à chaud |
+| Dashboard | <http://localhost:8501> | versions, performance avec et sans boucle, dérive, décisions |
+| Postgres | `localhost:5432` | journal des prédictions |
 
-*(Les commandes du dashboard seront ajoutées à l'étape 4.)*
+La boucle (`run_cycle.py`) tourne sur la machine : elle lit les données DVC, écrit les rapports
+dans `reports/` (lus par le dashboard) et prévient l'API après une promotion. Le port du
+dashboard se change avec `DASHBOARD_PORT` ; sans Docker, `--local` lance l'API dans le
+processus et `uv run streamlit run dashboard/app.py` ouvre le dashboard.

@@ -1,9 +1,15 @@
-# Infrastructure locale (palier 1).
+# Palier 1 : toute la boucle en local.
 #
-#   docker compose up -d     → MLflow (http://localhost:5000) + Postgres (localhost:5432)
-#   docker compose down      → arrêt (les données sont conservées dans les volumes)
+#   docker compose up -d --build   → MLflow  http://localhost:5000  (suivi + Model Registry)
+#                                    Postgres localhost:5432        (journal des prédictions)
+#                                    API      http://localhost:8080/docs (sert @champion)
+#                                    Dashboard http://localhost:8501
+#   uv run python scripts/run_cycle.py --all   → rejoue le scénario (depuis la machine : il
+#                                    lit les données DVC et prévient l'API par localhost:8080)
+#   docker compose down            → arrêt (les données sont conservées dans les volumes)
 #
-# Les services seront complétés au fil des étapes (API, dashboard).
+# Entre conteneurs, les services se joignent par leur nom (mlflow, db) ; depuis la machine,
+# par localhost. Aucune adresse n'est écrite dans le code : tout passe par l'environnement.
 services:
   # Journal des prédictions de l'API (repris du Projet 8).
   db:
@@ -46,6 +52,40 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+      start_period: 120s # premier démarrage lent (migrations de la base SQLite)
+
+  # API de scoring : charge @champion au démarrage, le recharge sur POST /admin/reload.
+  api:
+    build:
+      context: .
+      target: api
+    image: p15-api
+    container_name: p15-api
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      DATABASE_URL: postgresql://scoring:scoring@db:5432/scoring
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+
+  # Dashboard : lit les résultats des rejeux dans ./reports (aucun accès à MLflow ni à la base).
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    image: p15-dashboard
+    container_name: p15-dashboard
+    environment:
+      MLFLOW_UI_URL: http://localhost:5000 # lien ouvert par le navigateur, donc côté machine
+    ports:
+      - "${DASHBOARD_PORT:-8501}:8501"
+    volumes:
+      - ./reports:/app/reports:ro
 
 volumes:
   mlflow-data:

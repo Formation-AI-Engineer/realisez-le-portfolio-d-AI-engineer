@@ -149,7 +149,12 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Palette de référence validée (daltonisme, contraste) ; texte sombre sur les barres, valeurs et tableau pour ne pas dépendre de la couleur seule.
     - Tests `tests/test_dashboard.py` (lecture d'un rejeu complet ou ancien, page rendue sans erreur avec `streamlit.testing`). 60 tests verts.
     - Rejeu `rejeu-20261202-120142` (317 s) : mêmes décisions qu'au rejeu précédent (4 promotions, champion final v16). **Au lot 8, coût 0,604 avec la boucle contre 0,766 sans (−0,162), AUC 0,737 contre 0,693.**
-- [ ] `docker-compose.yml` : MLflow, Postgres, API, dashboard
+- [x] `docker-compose.yml` : MLflow, Postgres, API, dashboard (`docker compose up -d --build`)
+    - Un `Dockerfile`, deux cibles : `api` (dépendances de base seulement, 1,0 Go) et `dashboard` (+ Streamlit et Plotly, ni Evidently ni DVC, 1,2 Go). Dépendances figées par `uv.lock`, utilisateur non root, contrôle de santé sur chaque service. Nouvelle option `dashboard` dans `pyproject.toml` (Streamlit et Plotly sortis de `monitoring`).
+    - Entre conteneurs, adresses par nom de service (`mlflow`, `db`) ; aucune adresse dans les images. Le dashboard lit `./reports` en lecture seule. La boucle (`run_cycle.py`) reste sur la machine : elle lit les données DVC et prévient l'API par `localhost:8080`.
+    - MLflow : délai de démarrage de 120 s dans son contrôle de santé (premier démarrage lent). Port du dashboard réglable (`DASHBOARD_PORT`).
+    - CI : un job construit les deux images à chaque push.
+    - Vérifié : `rejeu-20261202-123526` contre l'API conteneurisée, 178 s, mêmes décisions qu'en local, 5 rechargements à chaud (v17 → v21) sans redémarrage.
 - [ ] Tests pytest (règles de décision, chargement par alias, promotion et retour arrière)
 - [ ] CI GitHub Actions verte
 - [ ] README final et courte vidéo de démo

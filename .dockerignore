@@ -1,0 +1,20 @@
+# Seuls le code, params.yaml et les fichiers de dépendances entrent dans les images.
+.git
+.venv
+.dvc
+data
+reports
+mlruns
+mlartifacts
+logs
+portfolio
+livrables
+docs
+tests
+scripts
+notebooks
+**/__pycache__
+*.pdf
+.env
+.env.*
+*.local

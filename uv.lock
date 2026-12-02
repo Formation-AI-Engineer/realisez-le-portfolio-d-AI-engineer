@@ -361,6 +361,11 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+dashboard = [
+    { name = "plotly" },
+    { name = "streamlit", version = "1.65.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "streamlit", version = "1.67.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
 dev = [
     { name = "httpx" },
     { name = "pytest" },
@@ -369,9 +374,6 @@ dev = [
 monitoring = [
     { name = "dvc" },
     { name = "evidently" },
-    { name = "plotly" },
-    { name = "streamlit", version = "1.65.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "streamlit", version = "1.67.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
 [package.metadata]
@@ -384,7 +386,7 @@ requires-dist = [
     { name = "mlflow", specifier = ">=3.0.0" },
     { name = "numpy", specifier = ">=1.26.0" },
     { name = "pandas", specifier = ">=2.0.0,<3.1" },
-    { name = "plotly", marker = "extra == 'monitoring'", specifier = ">=5.22.0" },
+    { name = "plotly", marker = "extra == 'dashboard'", specifier = ">=5.22.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "psycopg-pool", specifier = ">=3.2" },
     { name = "pyarrow", specifier = ">=23.0.1" },
@@ -394,10 +396,10 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5.0" },
     { name = "scikit-learn", specifier = "==1.7.2" },
-    { name = "streamlit", marker = "extra == 'monitoring'", specifier = ">=1.36.0" },
+    { name = "streamlit", marker = "extra == 'dashboard'", specifier = ">=1.36.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30.0" },
 ]
-provides-extras = ["monitoring", "dev"]
+provides-extras = ["monitoring", "dashboard", "dev"]
 
 [[package]]
 name = "cachetools"
