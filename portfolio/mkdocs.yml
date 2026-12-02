@@ -42,6 +42,16 @@ theme:
     - content.tooltips
     - search.highlight
 
+plugins:
+  - search:
+      lang: fr
+  # Agrandit les images dans une visionneuse sans quitter la page
+  - glightbox:
+      zoomable: true
+      draggable: true
+      skip_classes:
+        - no-lightbox
+
 nav:
   - Accueil: index.md
   - Parcours: parcours.md

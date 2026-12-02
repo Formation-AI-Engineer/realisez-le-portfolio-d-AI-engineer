@@ -1,8 +1,8 @@
 # Carte mentale
 
-[![Carte mentale : Lamine CAMARA, AI Engineer, au centre ; sept branches (socle de développeur, machine learning, MLOps, LLM et agents, conduite de projet, soft skills, réflexivité), chacune reliée aux projets du parcours.](assets/carte-mentale.svg){ .carte-mentale }](assets/carte-mentale.svg)
+![Carte mentale : Lamine CAMARA, AI Engineer, au centre ; sept branches (socle de développeur, machine learning, MLOps, LLM et agents, conduite de projet, soft skills, réflexivité), chacune reliée aux projets du parcours.](assets/carte-mentale.svg){ .carte-mentale }
 
-<small>Cliquer sur la carte pour l'ouvrir en grand.</small>
+<small>Cliquer sur la carte pour l'agrandir ; Échap ou un clic à côté pour revenir.</small>
 
 ??? note "Version texte de la carte"
 

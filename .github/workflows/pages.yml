@@ -25,7 +25,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Construire le site
         working-directory: portfolio
-        run: uvx --from "mkdocs-material>=9.6,<10" mkdocs build --strict
+        run: uvx --from "mkdocs-material>=9.6,<10" --with "mkdocs-glightbox>=0.4,<1" mkdocs build --strict
       - uses: actions/upload-pages-artifact@v3
         with:
           path: portfolio/site
