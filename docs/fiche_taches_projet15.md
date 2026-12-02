@@ -195,7 +195,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Relecture : nombre de projets corrigé sur l'accueil (13 + projet personnel), P15 dans la page Projets, résultats ajoutés pour P5, P8 et P14 (chiffres tirés des dépôts), projet personnel cité comme preuve dans les compétences, DVC passé en « Pratique ».
     - Ajouts demandés par l'énoncé : **jauge visuelle** du niveau de chaque compétence et de l'anglais (« technique »), page **Réflexivité** (apports, évolution de la perception du métier, erreurs et enseignements, ce que je ferais différemment, axes d'amélioration, apport du portfolio), **contact** (LinkedIn, e-mail).
     - Restent sans ligne « Résultat » : P2, P4, P7, P9, P13 (pas de chiffre fiable trouvé dans leurs README).
-- [ ] Soigner l'ergonomie, l'accessibilité et la qualité visuelle
+- [x] Soigner l'ergonomie, l'accessibilité et la qualité visuelle : carte mentale et frise des expériences à mise en page fixe (plus de Mermaid), visionneuse d'images, jauges de niveau, textes alternatifs et version texte de la carte, thème clair/sombre, frise adaptée au téléphone (validé le 02/12/2026)
 
 ## Étape 7 — Soutenance (semaine 3, 5 h)
 
