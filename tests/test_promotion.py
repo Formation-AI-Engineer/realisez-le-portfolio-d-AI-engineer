@@ -28,6 +28,19 @@ def test_promotion_rule(challenger, promote, word):
     assert word in reason
 
 
+@pytest.mark.parametrize(
+    ("challenger", "promote"),
+    [
+        ({"auc": 0.745, "business_cost": 0.55}, True),  # AUC = champion − tolérance : accepté
+        ({"auc": 0.744, "business_cost": 0.55}, False),  # juste en dessous
+        ({"auc": 0.80, "business_cost": 0.5999}, True),  # coût à peine plus bas : promu
+    ],
+)
+def test_promotion_rule_boundaries(challenger, promote, monkeypatch):
+    monkeypatch.setattr(promotion, "settings", replace(promotion.settings, auc_tolerance=0.005))
+    assert promotion.compare(CHAMPION, challenger)[0] is promote
+
+
 def _champion() -> str:
     train_df, calib_df = fake_labeled(600, 1), fake_labeled(300, 2)
     version = training.log_and_register(
@@ -106,6 +119,27 @@ def test_rollback_restores_previous_champion(mlflow_local):
     assert str(registry.get_champion().version) == v1
     removed = registry.client().get_model_version(mlflow_local.model_name, challenger.version)
     assert removed.tags[registry.DECISION_TAG] == "retirée"
+
+
+def test_successive_rollbacks_walk_back_the_chain(mlflow_local):
+    """v1 → v2 → v3 promues ; deux retours arrière ramènent v2 puis v1, pas plus loin."""
+    v1 = _champion()
+    versions = [v1]
+    for cycle in ("lot 4", "lot 5"):
+        challenger = _challenger(informative=True)
+        decision = promotion.decide(challenger, registry.get_champion())
+        promotion.apply(replace(decision, promote=True), challenger, cycle=cycle)
+        versions.append(challenger.version)
+    v1, v2, v3 = versions
+    assert str(registry.get_champion().version) == v3
+
+    assert promotion.rollback() == v2
+    assert promotion.rollback() == v1
+    with pytest.raises(LookupError):
+        promotion.rollback()  # v1 est le modèle initial
+    tags = {v: registry.client().get_model_version(mlflow_local.model_name, v).tags
+            for v in (v2, v3)}
+    assert tags[v2][registry.DECISION_TAG] == tags[v3][registry.DECISION_TAG] == "retirée"
 
 
 def test_notify_api_is_best_effort(mlflow_local, monkeypatch):

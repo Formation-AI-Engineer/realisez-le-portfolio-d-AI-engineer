@@ -28,6 +28,32 @@ def test_trigger_rule(drift, perf, retrain):
     assert decision.reason
 
 
+@pytest.mark.parametrize(
+    ("perf", "retrain"),
+    [
+        ({"auc": 0.747, "business_cost": 0.52}, False),  # baisse d'AUC = seuil (0,013)
+        ({"auc": 0.746, "business_cost": 0.52}, True),  # juste au-delà
+        ({"auc": 0.76, "business_cost": 0.555}, False),  # hausse du coût = seuil (0,035)
+        ({"auc": 0.76, "business_cost": 0.556}, True),
+    ],
+)
+def test_trigger_thresholds_are_strict(perf, retrain, monkeypatch):
+    """« Au-delà du seuil » : un écart égal au seuil ne déclenche pas (malgré les flottants)."""
+    s = replace(retraining.settings, max_auc_drop=0.013, max_cost_increase=0.035)
+    monkeypatch.setattr(retraining, "settings", s)
+    assert retraining.should_retrain(DRIFT, perf, BASELINE).retrain is retrain
+
+
+@pytest.mark.parametrize(("p", "drift"), [(0.049, True), (0.05, False), (0.2, False)])
+def test_score_drift_threshold(p, drift):
+    """Dérive du score si p < 0,05 (strictement)."""
+    assert DriftResult(score_p_value=p).score_drift is drift
+    decision = retraining.should_retrain(
+        DriftResult(score_p_value=p), {"auc": 0.60, "business_cost": 0.90}, BASELINE
+    )
+    assert decision.retrain is drift  # forte dégradation : seule la dérive décide
+
+
 def test_trigger_reports_degradation():
     decision = retraining.should_retrain(DRIFT, {"auc": 0.74, "business_cost": 0.60}, BASELINE)
     assert decision.auc_drop == pytest.approx(0.02)

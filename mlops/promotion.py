@@ -29,7 +29,7 @@ from mlflow.entities.model_registry import ModelVersion
 from mlops import drift, drift_reference, registry
 from mlops.config import settings
 from mlops.data import TARGET_COL
-from mlops.metrics import evaluate
+from mlops.metrics import evaluate, exceeds
 from mlops.retraining import Challenger
 from mlops.training import features_matrix
 
@@ -54,9 +54,9 @@ def compare(champion: dict[str, float], challenger: dict[str, float]) -> tuple[b
         f"coût {challenger['business_cost']:.3f} contre {champion['business_cost']:.3f}, "
         f"AUC {challenger['auc']:.3f} contre {champion['auc']:.3f}"
     )
-    if cost_gain <= 0:
+    if not exceeds(cost_gain, 0):
         return False, f"coût non amélioré ({figures})"
-    if auc_diff < -settings.auc_tolerance:
+    if exceeds(-auc_diff, settings.auc_tolerance):
         return False, f"AUC dégradée au-delà de {settings.auc_tolerance} ({figures})"
     return True, f"coût en baisse de {cost_gain:.3f} ({figures})"
 

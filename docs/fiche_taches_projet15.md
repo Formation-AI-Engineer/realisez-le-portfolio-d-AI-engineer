@@ -155,8 +155,11 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - MLflow : délai de démarrage de 120 s dans son contrôle de santé (premier démarrage lent). Port du dashboard réglable (`DASHBOARD_PORT`).
     - CI : un job construit les deux images à chaque push.
     - Vérifié : `rejeu-20261202-123526` contre l'API conteneurisée, 178 s, mêmes décisions qu'en local, 5 rechargements à chaud (v17 → v21) sans redémarrage.
-- [ ] Tests pytest (règles de décision, chargement par alias, promotion et retour arrière)
-- [ ] CI GitHub Actions verte
+- [x] Tests pytest (règles de décision, chargement par alias, promotion et retour arrière) : 72 tests verts
+    - Déjà couverts : règle de déclenchement, règle de promotion, promotion et refus tracés, retour arrière, API qui sert `@champion`, rechargement à chaud, jeton admin, rejeu complet, dashboard.
+    - Ajoutés : cas limites des trois seuils (écart égal au seuil, p = 0,05), challenger enregistré mais non promu jamais servi par l'API (l'alias compte, pas la dernière version), retours arrière successifs v3 → v2 → v1 puis refus.
+    - **Bug trouvé par les cas limites** : en virgule flottante, 0,760 − 0,747 = 0,013000000000000012 ; une baisse d'AUC égale au seuil déclenchait un réentraînement, et un challenger à exactement « AUC du champion − 0,005 » était refusé. Corrigé par une tolérance de 10⁻⁹ dans les comparaisons aux seuils (`mlops.metrics.exceeds`). Sans effet sur les rejeux (écarts réels loin des seuils à 10⁻⁹ près), mais les règles font maintenant exactement ce qu'elles disent.
+- [x] CI GitHub Actions verte : ruff + pytest (avec Postgres) et construction des deux images Docker, verte sur tous les commits de l'étape 4
 - [ ] README final et courte vidéo de démo
 - [ ] **Palier 1 terminé** : le scénario complet se rejoue en local en une commande
 

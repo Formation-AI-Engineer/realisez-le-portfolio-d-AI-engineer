@@ -30,6 +30,7 @@ from sklearn.model_selection import train_test_split
 from mlops.config import settings
 from mlops.data import ID_COL, TARGET_COL, load_labels, load_reference
 from mlops.drift import DriftResult
+from mlops.metrics import exceeds
 from mlops.training import TrainedModel, dvc_md5, log_and_register, train
 
 # ------------------------------------------------------------------ déclenchement
@@ -51,9 +52,9 @@ def should_retrain(
     auc_drop = baseline["auc"] - performance["auc"]
     cost_increase = performance["business_cost"] - baseline["business_cost"]
     degraded = []
-    if auc_drop > settings.max_auc_drop:
+    if exceeds(auc_drop, settings.max_auc_drop):
         degraded.append(f"AUC −{auc_drop:.3f} (seuil {settings.max_auc_drop})")
-    if cost_increase > settings.max_cost_increase:
+    if exceeds(cost_increase, settings.max_cost_increase):
         degraded.append(f"coût +{cost_increase:.3f} (seuil {settings.max_cost_increase})")
 
     if not drift.score_drift:

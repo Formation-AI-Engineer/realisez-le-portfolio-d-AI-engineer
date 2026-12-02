@@ -111,6 +111,21 @@ def test_hot_reload_after_promotion(api):
         assert client.post("/admin/reload").json()["reloaded"] is False
 
 
+def test_api_serves_alias_not_latest_version(api):
+    """Un challenger enregistré mais non promu n'est jamais servi : seul l'alias compte."""
+    v1, _ = _register_champion(1)
+    train_df, calib_df = fake_labeled(600, 7), fake_labeled(300, 107)
+    challenger = training.log_and_register(
+        training.train(train_df, calib_df), train_df, run_name="challenger-refusé",
+        data_params={"data_version": "v7"},
+    )
+    assert int(challenger) > int(v1)  # c'est bien la dernière version du registre
+    with api() as client:
+        assert client.get("/model/info").json()["version"] == v1
+        assert client.post("/admin/reload").json()["reloaded"] is False
+        assert client.post("/predict", json={"EXT_SOURCE_2": 0.5}).json()["model_version"] == v1
+
+
 def test_reload_requires_admin_token_when_configured(api, monkeypatch):
     _register_champion(1)
     monkeypatch.setattr(app_main, "settings", replace(app_main.settings, admin_token="secret"))

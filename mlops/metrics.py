@@ -12,6 +12,15 @@ from mlops.config import settings
 
 THRESHOLD_GRID = np.linspace(0.05, 0.95, 91)
 
+# Tolérance des comparaisons aux seuils des règles : 0.760 - 0.747 vaut 0.013000000000000012
+# en virgule flottante. Sans elle, un écart égal au seuil serait compté comme le dépassant.
+EPS = 1e-9
+
+
+def exceeds(value: float, limit: float) -> bool:
+    """``value > limit`` au sens des règles : un écart égal au seuil ne le dépasse pas."""
+    return value - limit > EPS
+
 
 def business_cost(y: np.ndarray, proba: np.ndarray, threshold: float) -> float:
     """Coût métier moyen par demande : (10 × FN + 1 × FP) / n."""
