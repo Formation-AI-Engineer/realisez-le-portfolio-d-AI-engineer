@@ -231,8 +231,10 @@ d'accueil à prioriser les patients selon l'échelle FRENCH. La décision reste 
 - Trois garde-fous qui peuvent relever le niveau de priorité, jamais le baisser.
 - Déploiement sur Modal, RGPD, décision go / no-go documentée.
 
-**Résultat :** POC limité à la démonstration sur des cas fictifs, après une décision go / no-go
-argumentée.
+**Résultat :** 86,5 % des niveaux de priorité justes et 1,2 % de sous-triage sur le jeu de test.
+Verdict go / no-go fixé par des critères écrits avant le test : oui pour la démonstration, non
+pour un usage avec de vrais patients (une réponse dangereuse subsiste sur 29 cas neufs,
+hébergement non certifié pour les données de santé).
 
 <span class="tag">LoRA</span><span class="tag">DPO</span><span class="tag">vLLM</span><span class="tag">Modal</span><span class="tag">FastAPI</span>
 

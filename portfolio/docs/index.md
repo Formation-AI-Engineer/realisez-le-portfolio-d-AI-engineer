@@ -71,6 +71,14 @@ la boucle MLOps.
 
     [:octicons-arrow-right-24: Carte mentale](carte-mentale.md)
 
+-   :material-head-lightbulb-outline:{ .lg .middle } **Réflexivité**
+
+    ---
+
+    Ce que le parcours m'a appris, ce que je ferais autrement, ce qu'il me reste à travailler.
+
+    [:octicons-arrow-right-24: Prendre du recul](reflexivite.md)
+
 </div>
 
 ## Ce que je cherche
