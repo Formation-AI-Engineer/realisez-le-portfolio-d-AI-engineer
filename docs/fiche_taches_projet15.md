@@ -160,8 +160,8 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Ajoutés : cas limites des trois seuils (écart égal au seuil, p = 0,05), challenger enregistré mais non promu jamais servi par l'API (l'alias compte, pas la dernière version), retours arrière successifs v3 → v2 → v1 puis refus.
     - **Bug trouvé par les cas limites** : en virgule flottante, 0,760 − 0,747 = 0,013000000000000012 ; une baisse d'AUC égale au seuil déclenchait un réentraînement, et un challenger à exactement « AUC du champion − 0,005 » était refusé. Corrigé par une tolérance de 10⁻⁹ dans les comparaisons aux seuils (`mlops.metrics.exceeds`). Sans effet sur les rejeux (écarts réels loin des seuils à 10⁻⁹ près), mais les règles font maintenant exactement ce qu'elles disent.
 - [x] CI GitHub Actions verte : ruff + pytest (avec Postgres) et construction des deux images Docker, verte sur tous les commits de l'étape 4
-- [ ] README final et courte vidéo de démo
-- [ ] **Palier 1 terminé** : le scénario complet se rejoue en local en une commande
+- [x] README final : résultat chiffré (graphique avec/sans boucle `docs/img/boucle_avec_sans.png`, tableau des décisions), architecture, règles de décision, lancement, cycle pas à pas, API, données, tests et CI, limites
+- [x] **Palier 1 terminé** : le scénario complet se rejoue en local en une commande
 
 ## Palier 2 — Vitrine Hugging Face (semaine 2, + 4 à 5 h, conseillé)
 
