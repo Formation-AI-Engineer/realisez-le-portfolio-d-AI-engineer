@@ -70,7 +70,7 @@ Le projet avance par paliers. À chaque palier, le projet est présentable. Tout
 
 | Palier | Contenu | Charge | Statut |
 | --- | --- | --- | --- |
-| 1 — Local | Boucle complète avec `docker compose`, démonstration en direct en soutenance et vidéo | inclus dans les 60 h | Obligatoire |
+| 1 — Local | Boucle complète avec `docker compose`, démonstration en direct en soutenance (pas de vidéo, décision du 02/12/2026) | inclus dans les 60 h | Obligatoire |
 | 2 — Vitrine en ligne | Space Hugging Face (Streamlit) qui rejoue le scénario à partir des résultats exportés : versions, performance par lot, dérive, décisions. API servant le `@champion` final en option. Uniquement des métriques agrégées et le modèle, sans données brutes. | + 4 à 5 h | Conseillé |
 | 3 — Boucle en ligne | MLflow et stockage DVC sur DagsHub, journal sur Neon, API et dashboard sur Hugging Face, boucle lancée par GitHub Actions | + 6 à 8 h | Seulement s'il reste du temps |
 

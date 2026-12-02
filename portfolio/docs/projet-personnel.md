@@ -2,7 +2,7 @@
 
 !!! info "Projet en cours"
     Le cadrage est validé. Cette page sera complétée avec les résultats du scénario
-    (dérive détectée, réentraînements, promotions) et la vidéo de démonstration.
+    (dérive détectée, réentraînements, promotions) ; la démonstration se fait en direct en soutenance.
 
 ## Le besoin
 

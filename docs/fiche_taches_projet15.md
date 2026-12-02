@@ -9,7 +9,7 @@
 
 | Palier | Contenu | Statut |
 |--------|---------|--------|
-| 1 — Local | Boucle complète avec `docker compose`, démo en direct et vidéo | Obligatoire |
+| 1 — Local | Boucle complète avec `docker compose`, démo en direct en soutenance (pas de vidéo, décision du 02/12/2026) | Obligatoire — **terminé** (02/12/2026) |
 | 2 — Vitrine en ligne | Space Hugging Face qui rejoue le scénario (résultats exportés, sans données brutes) | Conseillé |
 | 3 — Boucle en ligne | DagsHub (MLflow + DVC), Neon, Hugging Face, GitHub Actions | Seulement s'il reste du temps |
 
@@ -197,5 +197,6 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 - [ ] Plan de présentation (15 min)
 - [ ] Questions-réponses attendues : gestion de projet, choix techniques, objectif professionnel, axes d'amélioration
+- [ ] Démo en direct (remplace la vidéo) : scénario court et minuté, services démarrés avant la soutenance, captures du dashboard en secours si la démo échoue
 - [ ] Répétition chronométrée
 - [ ] Zip des livrables correctement nommé
