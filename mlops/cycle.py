@@ -32,12 +32,19 @@ from pathlib import Path
 import httpx
 import mlflow
 import pandas as pd
+from mlflow.entities.model_registry import ModelVersion
 
 from app import journal
 from mlops import drift_reference, promotion, registry, retraining
 from mlops.config import ROOT, settings
 from mlops.data import ID_COL, TARGET_COL, load_batch, load_labels
-from mlops.drift import SCORE_COL, measure_drift, measure_performance
+from mlops.drift import (
+    FEATURE_THRESHOLD,
+    SCORE_COL,
+    SCORE_P_VALUE,
+    measure_drift,
+    measure_performance,
+)
 from mlops.training import features_matrix, train_initial
 
 logger = logging.getLogger("mlops.cycle")
@@ -56,13 +63,21 @@ class CycleReport:
     score_p_value: float | None = None
     drifted_features: list[str] = field(default_factory=list)
     drift_share: float | None = None
-    auc_drop: float | None = None  # écarts à la performance de base de la version servie
+    feature_distances: dict[str, float] = field(default_factory=dict)  # dérive par feature
+    # Performance de base de la version servie, et écarts à cette base (règle de déclenchement).
+    baseline: dict[str, float] = field(default_factory=dict)
+    auc_drop: float | None = None
     cost_increase: float | None = None
+    thresholds: dict[str, float] = field(default_factory=dict)  # seuils appliqués
+    # Même lot noté par le modèle initial du rejeu, comme si la boucle n'existait pas.
+    initial_performance: dict[str, float] = field(default_factory=dict)
     retrain: bool = False
     trigger_reason: str = ""
     challenger_version: str | None = None
     promoted: bool | None = None
     promotion_reason: str = ""
+    test_champion: dict[str, float] = field(default_factory=dict)  # jeu de test commun
+    test_challenger: dict[str, float] = field(default_factory=dict)
     champion_after: str | None = None
     scored_batch: int | None = None  # lot k, noté par l'API à la fin du cycle
     scored_refusal_rate: float | None = None
@@ -122,6 +137,20 @@ def score_batch(client: httpx.Client, k: int) -> dict:
 # ------------------------------------------------------------------------- évaluation
 
 
+def initial_version(replay: str) -> ModelVersion | None:
+    """Modèle initial d'un rejeu : sa première version dans le registre."""
+    versions = registry.client().search_model_versions(f"name = '{settings.model_name}'")
+    mine = [v for v in versions if v.tags.get(REPLAY_TAG) == replay]
+    return min(mine, key=lambda v: int(v.version)) if mine else None
+
+
+def counterfactual_performance(k: int, current_batch: int, version: ModelVersion):
+    """Performance qu'aurait eue ``version`` sur le lot ``k`` (sans boucle : jamais remplacée)."""
+    df = load_batch(k).merge(load_labels(k, current_batch), on=ID_COL, how="inner")
+    proba = registry.load_model(version.version).predict_proba(features_matrix(df))[:, 1]
+    return measure_performance(df[TARGET_COL].to_numpy(), proba, registry.threshold_of(version))
+
+
 def evaluate_batch(k: int, current_batch: int, html_path: Path | None = None):
     """Performance et dérive du lot ``k``, tel qu'il a été servi (journal + labels)."""
     try:
@@ -175,6 +204,8 @@ def _log_cycle(report: CycleReport, experiment: str) -> None:
             "score_p_value": report.score_p_value,
             "drift_share": report.drift_share,
             "auc_drop": report.auc_drop,
+            **{f"initial_{k}": v for k, v in report.initial_performance.items()
+               if k in ("auc", "business_cost")},
             "cost_increase": report.cost_increase,
             "retrain": float(report.retrain),
             "promoted": None if report.promoted is None else float(report.promoted),
@@ -200,17 +231,28 @@ def run_cycle(k: int, client: httpx.Client, replay: str, experiment: str) -> Cyc
         report.score_p_value = drift.score_p_value
         report.drifted_features = drift.drifted_features
         report.drift_share = drift.drift_share
+        report.feature_distances = drift.feature_distances
         report.drift_report = str(html)
 
-        trigger = retraining.should_retrain(drift, performance, registry.baseline_of(served))
+        report.baseline = registry.baseline_of(served)
+        initial = initial_version(replay)
+        if initial is not None:
+            report.initial_performance = counterfactual_performance(k - 1, k, initial)
+
+        trigger = retraining.should_retrain(drift, performance, report.baseline)
         report.retrain, report.trigger_reason = trigger.retrain, trigger.reason
         report.auc_drop, report.cost_increase = trigger.auc_drop, trigger.cost_increase
+        report.thresholds = {"max_auc_drop": settings.max_auc_drop,
+                             "max_cost_increase": settings.max_cost_increase,
+                             "score_p_value": SCORE_P_VALUE,
+                             "feature_distance": FEATURE_THRESHOLD}
         if trigger.retrain:
             challenger = retraining.train_challenger(k, experiment, tags={REPLAY_TAG: replay})
             decision = promotion.decide(challenger, registry.get_champion())
             promotion.apply(decision, challenger, cycle=f"lot {k}")
             report.challenger_version = challenger.version
             report.promoted, report.promotion_reason = decision.promote, decision.reason
+            report.test_champion, report.test_challenger = decision.champion, decision.challenger
             if decision.promote:
                 reload_api(client)
 

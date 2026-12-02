@@ -142,7 +142,13 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Étape 4 — Dashboard, tests, documentation (semaine 2, 6 h)
 
-- [ ] Dashboard Streamlit : versions du modèle, performance par lot, dérive, réentraînements et promotions
+- [x] Dashboard Streamlit : versions du modèle, performance par lot, dérive, réentraînements et promotions (`dashboard/app.py`, lancement : `uv run streamlit run dashboard/app.py`)
+    - **D7 — Une seule source : `reports/<rejeu>/cycles.jsonl`** (lecture dans `dashboard/data.py`), sans appel à MLflow ni à Postgres. Le dashboard fonctionne donc aussi sur des résultats exportés (palier 2) ; le dossier se règle avec `REPORTS_DIR`. Lien vers l'interface MLflow pour le détail du registre.
+    - Champs ajoutés à chaque cycle (`mlops/cycle.py`) : performance de base de la version servie, seuils appliqués, distance de dérive de chaque feature, coûts champion/challenger sur le jeu de test commun, et **contrefactuel « sans boucle »** : le lot évalué est aussi noté par le modèle initial du rejeu, comme s'il n'avait jamais été remplacé.
+    - Contenu : version en service, réentraînements, promotions/refus, coût final comparé au modèle initial ; frise des versions par lot ; AUC et coût par lot (avec boucle, sans boucle, seuil de déclenchement) ; dérive du score (KS) et carte de chaleur lot × feature ; coûts champion contre challenger à chaque réentraînement ; journal des décisions (export CSV) ; rapport Evidently de chaque lot.
+    - Palette de référence validée (daltonisme, contraste) ; texte sombre sur les barres, valeurs et tableau pour ne pas dépendre de la couleur seule.
+    - Tests `tests/test_dashboard.py` (lecture d'un rejeu complet ou ancien, page rendue sans erreur avec `streamlit.testing`). 60 tests verts.
+    - Rejeu `rejeu-20261202-120142` (317 s) : mêmes décisions qu'au rejeu précédent (4 promotions, champion final v16). **Au lot 8, coût 0,604 avec la boucle contre 0,766 sans (−0,162), AUC 0,737 contre 0,693.**
 - [ ] `docker-compose.yml` : MLflow, Postgres, API, dashboard
 - [ ] Tests pytest (règles de décision, chargement par alias, promotion et retour arrière)
 - [ ] CI GitHub Actions verte

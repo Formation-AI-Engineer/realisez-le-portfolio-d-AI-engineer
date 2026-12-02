@@ -55,6 +55,16 @@ def test_full_replay(small_scenario):
     assert challenger.tags[registry.DECISION_TAG] in {"promu", "refusé"}
     if last.promoted:
         assert last.champion_after == last.challenger_version
+    assert set(last.test_champion) >= {"auc", "business_cost"}
+    assert set(last.test_challenger) >= {"auc", "business_cost"}
+
+    # Performance de base et contrefactuel « sans boucle » (modèle initial jamais remplacé).
+    assert set(last.baseline) == {"auc", "business_cost"}
+    assert last.thresholds["max_cost_increase"] == small_scenario.max_cost_increase
+    assert last.feature_distances["EXT_SOURCE_2"] > last.thresholds["feature_distance"]
+    assert last.initial_performance["n"] == 400
+    # Au lot 1, c'est le modèle initial qui a servi : même performance des deux côtés.
+    assert reports[1].initial_performance["auc"] == pytest.approx(reports[1].performance["auc"])
 
     # Traces : un run MLflow par cycle, le résumé JSON et les rapports HTML.
     experiment = mlflow.get_experiment_by_name(cycle._experiment_name(reports[0].replay))
