@@ -191,7 +191,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [x] Carte mentale : projets, compétences et niveaux, réflexivité, soft skills (`portfolio/docs/carte-mentale.md`)
     - Le Mermaid `mindmap` d'origine superposait les nœuds et faisait passer des liens sur le texte : remplacé par un SVG à mise en page fixe, généré par `portfolio/carte_mentale.py` (sept branches en deux colonnes, liens dans l'espace central, numéros de projets en pastilles, version texte repliable pour l'accessibilité).
 - [x] Faire valider la carte mentale par le mentor (idée acceptée, validée après la refonte pour la lisibilité, 02/12/2026)
-- [ ] Portfolio : profil, compétences, projets 2 à 14, projet personnel, rapport → squelette MkDocs dans `portfolio/` (24/11/2026), à relire
+- [x] Portfolio : profil, compétences, projets 2 à 14, projet personnel, rapport, réflexivité (relu et validé le 02/12/2026)
+    - Relecture : nombre de projets corrigé sur l'accueil (13 + projet personnel), P15 dans la page Projets, résultats ajoutés pour P5, P8 et P14 (chiffres tirés des dépôts), projet personnel cité comme preuve dans les compétences, DVC passé en « Pratique ».
+    - Ajouts demandés par l'énoncé : **jauge visuelle** du niveau de chaque compétence et de l'anglais (« technique »), page **Réflexivité** (apports, évolution de la perception du métier, erreurs et enseignements, ce que je ferais différemment, axes d'amélioration, apport du portfolio), **contact** (LinkedIn, e-mail).
+    - Restent sans ligne « Résultat » : P2, P4, P7, P9, P13 (pas de chiffre fiable trouvé dans leurs README).
 - [ ] Soigner l'ergonomie, l'accessibilité et la qualité visuelle
 
 ## Étape 7 — Soutenance (semaine 3, 5 h)

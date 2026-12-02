@@ -25,17 +25,14 @@ Ce que j'apporte d'un projet d'IA :
 
 ## Expérience professionnelle
 
-```mermaid
-timeline
-    2011–2012 : Capgemini — VSCT (formulaires de réservation)
-              : ITS Group — Systar / Generali (supervision)
-    2012–2017 : ITS Group — SFR, BNP Paribas, EDF, A5SYS
-              : Chef de projet Odoo (agroalimentaire)
-    2017–2018 : OAB — Synergie, Hapag Lloyd
-    2018–2022 : Thales — La Poste, PAASport, EDF, Interscience, ACOSS
-    2022–2026 : Freelance — ACOSS / URSSAF (POSDOC)
-    2025–2026 : Formation AI Engineer — OpenClassrooms
-```
+<ol class="timeline" aria-label="Expérience professionnelle, de la plus récente à la plus ancienne">
+  <li class="tl-highlight"><span class="tl-date">2025–2026</span><span class="tl-body"><strong>Formation AI Engineer</strong><span class="tl-detail">OpenClassrooms : 15 projets, du machine learning au MLOps et aux LLM</span></span></li>
+  <li><span class="tl-date">2022–2026</span><span class="tl-body"><strong>Freelance</strong><span class="tl-detail">ACOSS / URSSAF : POSDOC, portail de production de documents</span></span></li>
+  <li><span class="tl-date">2018–2022</span><span class="tl-body"><strong>Thales</strong><span class="tl-detail">La Poste, PAASport, EDF, Interscience, ACOSS</span></span></li>
+  <li><span class="tl-date">2017–2018</span><span class="tl-body"><strong>OAB</strong><span class="tl-detail">Synergie, Hapag Lloyd</span></span></li>
+  <li><span class="tl-date">2012–2017</span><span class="tl-body"><strong>ITS Group</strong><span class="tl-detail">SFR, BNP Paribas, EDF, A5SYS ; chef de projet Odoo (agroalimentaire)</span></span></li>
+  <li><span class="tl-date">2011–2012</span><span class="tl-body"><strong>Capgemini, puis ITS Group</strong><span class="tl-detail">VSCT (formulaires de réservation) ; Systar / Generali (supervision)</span></span></li>
+</ol>
 
 ### Missions récentes
 

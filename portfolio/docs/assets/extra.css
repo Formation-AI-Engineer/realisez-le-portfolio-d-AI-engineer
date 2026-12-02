@@ -74,3 +74,65 @@
 @media (forced-colors: active) {
   .md-typeset .lvl::before { display: none; }
 }
+
+/* Frise des expériences (page Parcours) : liste verticale, mise en page fixe, suit le thème */
+.md-typeset ol.timeline {
+  list-style: none;
+  margin: 1rem 0 1.5rem;
+  padding: 0;
+  position: relative;
+}
+.md-typeset ol.timeline::before {           /* trait vertical */
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  left: 6.9rem;
+  width: 2px;
+  background: var(--md-default-fg-color--lightest);
+}
+.md-typeset ol.timeline li {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6rem;
+  margin: 0 0 0.9rem;
+  position: relative;
+}
+.md-typeset ol.timeline li::before {        /* point sur le trait */
+  content: "";
+  position: absolute;
+  left: 6.55rem;
+  top: 0.3rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--md-default-bg-color);
+  border: 2px solid var(--md-primary-fg-color);
+}
+.md-typeset ol.timeline li.tl-highlight::before {
+  background: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+}
+.md-typeset ol.timeline .tl-date {
+  flex: 0 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-default-fg-color--light);
+}
+.md-typeset ol.timeline .tl-body {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0.6rem;
+}
+.md-typeset ol.timeline .tl-detail {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.95em;
+}
+/* Téléphone : la date passe au-dessus, le trait suit la marge gauche */
+@media screen and (max-width: 30em) {
+  .md-typeset ol.timeline::before { left: 0.35rem; }
+  .md-typeset ol.timeline li { flex-direction: column; gap: 0.1rem; padding-left: 1.6rem; }
+  .md-typeset ol.timeline li::before { left: 0; }
+  .md-typeset ol.timeline .tl-date { flex-basis: auto; }
+  .md-typeset ol.timeline .tl-body { padding-left: 0; }
+}
