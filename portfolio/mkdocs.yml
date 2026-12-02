@@ -64,6 +64,12 @@ nav:
 
 extra:
   social:
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/laminecamara/
+      name: LinkedIn
+    - icon: fontawesome/solid/envelope
+      link: mailto:camaralam@gmail.com
+      name: camaralam@gmail.com
     - icon: fontawesome/brands/github
       link: https://github.com/Formation-AI-Engineer
       name: Projets sur GitHub

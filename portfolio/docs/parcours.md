@@ -76,4 +76,6 @@ timeline
 
 ## Langues
 
-Anglais.
+| Langue | Niveau |
+|---|---|
+| Anglais | <span class="lvl lvl-2">Technique</span> : lecture de documentation et d'articles, rédaction technique |

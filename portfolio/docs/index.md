@@ -86,3 +86,9 @@ la boucle MLOps.
 Un poste d'**AI Engineer** ou d'**ingénieur MLOps**, où mon expérience de développeur (API,
 tests, CI/CD, maintenance d'applications en production) compte autant que mes compétences en
 modélisation.
+
+## Contact
+
+[:fontawesome-brands-linkedin: LinkedIn](https://www.linkedin.com/in/laminecamara/){ .md-button .md-button--primary }
+[:fontawesome-solid-envelope: camaralam@gmail.com](mailto:camaralam@gmail.com){ .md-button }
+[:fontawesome-brands-github: GitHub](https://github.com/Formation-AI-Engineer){ .md-button }
