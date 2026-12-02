@@ -32,6 +32,13 @@ solution livrée, un résultat mesuré. Chaque fiche renvoie au code du projet s
 
     [P9 Cadrage d'un projet IA](#p9)
 
+-   **Projet personnel (P15)**
+
+    ---
+
+    [Boucle MLOps fermée](projet-personnel.md) : la suite des P6 et P8, de la dérive à la promotion
+    d'un nouveau modèle.
+
 </div>
 
 ---
@@ -83,6 +90,9 @@ partir de trois sources RH (SIRH, évaluations, sondage).
 - API FastAPI, journalisation des échanges dans PostgreSQL, suite de tests pytest.
 - CI/CD GitHub Actions et déploiement automatique sur Hugging Face Spaces.
 
+**Résultat :** API en ligne, 51 tests et 88 % de couverture du code ; la CI échoue si la couverture
+descend sous 80 %.
+
 <span class="tag">FastAPI</span><span class="tag">PostgreSQL</span><span class="tag">pytest</span><span class="tag">GitHub Actions</span><span class="tag">CatBoost</span>
 
 [:fontawesome-brands-github: Code](https://github.com/Formation-AI-Engineer/deployez-un-modele-de-machine-learning){ .md-button }
@@ -124,7 +134,11 @@ jeu de données Home Credit (8 tables, environ 8 % de défauts).
 
 - API FastAPI conteneurisée, CI/CD, démo Gradio.
 - Chaque prédiction est journalisée dans PostgreSQL ; Evidently compare le trafic à la référence.
-- Dashboard Streamlit (indicateurs et dérive), optimisation de l'inférence (export ONNX).
+- Dashboard Streamlit (indicateurs et dérive), optimisation de l'inférence après profilage.
+
+**Résultat :** inférence 38 fois plus rapide (1,97 ms → 0,05 ms), avec des scores identiques au bit
+près. ONNX, encore plus rapide, a été testé puis écarté : le gain absolu était négligeable face au
+coût d'une dépendance de plus.
 
 <span class="tag">FastAPI</span><span class="tag">Docker</span><span class="tag">Evidently</span><span class="tag">PostgreSQL</span><span class="tag">Streamlit</span><span class="tag">ONNX</span>
 

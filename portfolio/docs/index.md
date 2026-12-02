@@ -17,8 +17,9 @@ J'ai passé quinze ans à construire et à faire vivre des applications web pour
 **mettre en production des modèles, les surveiller et les faire évoluer**, avec la même rigueur
 que pour un logiciel métier.
 
-Ce portfolio rassemble les 14 projets de mon parcours AI Engineer, du premier appel d'API
-Hugging Face au fine-tuning d'un LLM, et un projet personnel qui ferme la boucle MLOps.
+Ce portfolio rassemble les 13 projets techniques de mon parcours AI Engineer (P2 à P14), du
+premier appel d'API Hugging Face au fine-tuning d'un LLM, et un projet personnel (P15) qui ferme
+la boucle MLOps.
 
 <div class="grid cards" markdown>
 

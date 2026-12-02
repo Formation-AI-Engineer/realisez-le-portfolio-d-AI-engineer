@@ -45,3 +45,32 @@
   border-radius: 0.8rem;
   box-shadow: var(--md-shadow-z1);
 }
+
+/* Niveaux de compétence : jauge à 3 crans devant le libellé (le texte reste lu, la jauge est décorative) */
+.md-typeset .lvl {
+  white-space: nowrap;
+}
+.md-typeset .lvl::before {
+  content: "";
+  display: inline-block;
+  width: 3.3em;
+  height: 0.55em;
+  margin-right: 0.45em;
+  vertical-align: 0.05em;
+  border-radius: 0.3em;
+  border: 1px solid var(--md-accent-fg-color);
+  background: linear-gradient(to right,
+    var(--md-accent-fg-color) var(--lvl-fill),
+    transparent var(--lvl-fill));
+  /* séparateurs entre les crans */
+  -webkit-mask: linear-gradient(to right, #000 32%, transparent 32% 34%, #000 34% 66%,
+    transparent 66% 68%, #000 68%);
+  mask: linear-gradient(to right, #000 32%, transparent 32% 34%, #000 34% 66%,
+    transparent 66% 68%, #000 68%);
+}
+.md-typeset .lvl-3::before { --lvl-fill: 100%; }
+.md-typeset .lvl-2::before { --lvl-fill: 66%; }
+.md-typeset .lvl-1::before { --lvl-fill: 33%; }
+@media (forced-colors: active) {
+  .md-typeset .lvl::before { display: none; }
+}

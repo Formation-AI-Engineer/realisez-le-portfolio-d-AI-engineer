@@ -201,3 +201,4 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [ ] Démo en direct (remplace la vidéo) : scénario court et minuté, services démarrés avant la soutenance, captures du dashboard en secours si la démo échoue
 - [ ] Répétition chronométrée
 - [ ] Zip des livrables correctement nommé
+- [ ] Juste avant la soutenance : passer en public les dépôts privés liés dans le portfolio (P2, P3, P4, P6, P9 à P13), puis vérifier qu'aucun lien ne renvoie une 404
