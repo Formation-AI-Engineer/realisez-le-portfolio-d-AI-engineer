@@ -28,7 +28,7 @@ projet. **Notions** : compris et testé, à approfondir.
 | Monitoring et dérive des données (Evidently, PostgreSQL, Streamlit) | Pratique | [P8](projets.md#p8) |
 | Déploiement cloud (Hugging Face Spaces, Modal) | Pratique | [P5](projets.md#p5), [P8](projets.md#p8), [P14](projets.md#p14) |
 | Orchestration de pipelines (Apache Airflow) | Pratique | [P12](projets.md#p12) |
-| Versionnage des données (DVC) | Notions | [projet personnel](projet-personnel.md) |
+| Versionnage des données (DVC) | Pratique | [projet personnel](projet-personnel.md) |
 
 ## Données
 

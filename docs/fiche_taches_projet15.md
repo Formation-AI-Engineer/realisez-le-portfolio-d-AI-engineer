@@ -184,7 +184,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 - [x] Besoins et contexte, audit, solution, aide à la décision : [`rapport_conduite_projet15.md`](rapport_conduite_projet15.md)
 - [x] Bilan : planning prévu vs réel (charges estimées a posteriori, ≈ 37 h pour 33 h prévues sur la partie technique), coûts, livrables, performance obtenue, critères de succès
-- [ ] Reporter le rapport dans le portfolio (page « Conduite de projet ») et compléter la page « Projet personnel »
+- [x] Reporter le rapport dans le portfolio (page « Conduite de projet », générée par `portfolio/sync_rapport.py` depuis `docs/`) et compléter la page « Projet personnel » (résultats, règles, critères de succès, limites)
 
 ## Étape 6 — Carte mentale et portfolio (semaine 3, 14 h)
 
