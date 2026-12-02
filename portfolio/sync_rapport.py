@@ -17,9 +17,10 @@ TARGET = Path(__file__).parent / "docs" / "rapport.md"
 ASSETS = Path(__file__).parent / "docs" / "assets"
 REPO = "https://github.com/Formation-AI-Engineer/realisez-le-portfolio-d-AI-engineer/blob/main/docs/"
 
-HEADER = """<!-- Généré par portfolio/sync_rapport.py depuis docs/rapport_conduite_projet15.md : ne pas modifier ici. -->
-
-"""
+HEADER = (
+    "<!-- Généré par portfolio/sync_rapport.py depuis docs/rapport_conduite_projet15.md : "
+    "ne pas modifier ici. -->\n\n"
+)
 
 
 def convert(text: str) -> str:
