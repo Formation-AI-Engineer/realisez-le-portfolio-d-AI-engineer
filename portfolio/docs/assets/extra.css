@@ -36,3 +36,12 @@
   outline: 2px solid var(--md-accent-fg-color);
   outline-offset: 2px;
 }
+
+/* Carte mentale : pleine largeur, coins arrondis, lisible en mode sombre (fond clair propre au SVG) */
+.md-typeset img.carte-mentale {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.8rem;
+  box-shadow: var(--md-shadow-z1);
+}

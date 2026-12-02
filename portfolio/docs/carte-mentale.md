@@ -1,46 +1,18 @@
 # Carte mentale
 
-!!! warning "Version de travail"
-    Cette carte doit être validée par le mentor avant la soutenance.
+[![Carte mentale : Lamine CAMARA, AI Engineer, au centre ; sept branches (socle de développeur, machine learning, MLOps, LLM et agents, conduite de projet, soft skills, réflexivité), chacune reliée aux projets du parcours.](assets/carte-mentale.svg){ .carte-mentale }](assets/carte-mentale.svg)
 
-```mermaid
-mindmap
-  root((Lamine CAMARA<br/>AI Engineer))
-    Socle de développeur
-      15 ans full stack
-      Java, PHP, Angular
-      API, tests, CI/CD
-      Grands comptes
-    Machine learning
-      Régression P3
-      Classification déséquilibrée P4 P6
-      Vision et semi-supervisé P2 P10
-      Renforcement P11
-    MLOps
-      API et Docker P5 P8
-      MLflow P6
-      Monitoring et dérive P8
-      Airflow P12
-      Boucle fermée P15
-    LLM et agents
-      RAG P7
-      Agent LangGraph P13
-      Fine-tuning LoRA DPO P14
-    Conduite de projet
-      Cadrage et ROI P9
-      Audit de l'existant P15
-      Planning et coûts
-      Présentation au COMEX
-    Soft skills
-      Rigueur
-      Autonomie
-      Pédagogie
-      Esprit critique
-    Réflexivité
-      Mesurer sur un jeu indépendant
-      Savoir dire non
-      Réduire le périmètre pour tenir le délai
-```
+<small>Cliquer sur la carte pour l'ouvrir en grand.</small>
+
+??? note "Version texte de la carte"
+
+    - **Socle de développeur** : 15 ans full stack ; Java, PHP, Angular ; API, tests, CI/CD ; grands comptes
+    - **Machine learning** : régression (P3) ; classification déséquilibrée (P4, P6) ; vision et semi-supervisé (P2, P10) ; apprentissage par renforcement (P11)
+    - **MLOps** : API et Docker (P5, P8) ; suivi d'expériences MLflow (P6) ; monitoring et dérive (P8) ; orchestration Airflow (P12) ; boucle fermée (P15)
+    - **LLM et agents** : RAG (P7) ; agent LangGraph (P13) ; fine-tuning LoRA, DPO (P14)
+    - **Conduite de projet** : cadrage et ROI (P9) ; audit de l'existant (P15) ; planning et coûts ; présentation au COMEX
+    - **Soft skills** : rigueur ; autonomie ; pédagogie ; esprit critique
+    - **Réflexivité** : mesurer sur un jeu indépendant ; savoir dire non ; réduire le périmètre pour tenir le délai
 
 ## Niveaux
 

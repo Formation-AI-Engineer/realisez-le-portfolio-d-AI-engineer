@@ -173,8 +173,9 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Étape 6 — Carte mentale et portfolio (semaine 3, 14 h)
 
-- [ ] Carte mentale (Xmind ou Mermaid `mindmap`) : projets, compétences et niveaux, réflexivité, soft skills
-- [ ] Faire valider la carte mentale par le mentor
+- [x] Carte mentale : projets, compétences et niveaux, réflexivité, soft skills (`portfolio/docs/carte-mentale.md`)
+    - Le Mermaid `mindmap` d'origine superposait les nœuds et faisait passer des liens sur le texte : remplacé par un SVG à mise en page fixe, généré par `portfolio/carte_mentale.py` (sept branches en deux colonnes, liens dans l'espace central, numéros de projets en pastilles, version texte repliable pour l'accessibilité).
+- [x] Faire valider la carte mentale par le mentor (idée acceptée, validée après la refonte pour la lisibilité, 02/12/2026)
 - [ ] Portfolio : profil, compétences, projets 2 à 14, projet personnel, rapport → squelette MkDocs dans `portfolio/` (24/11/2026), à relire
 - [ ] Soigner l'ergonomie, l'accessibilité et la qualité visuelle
 
