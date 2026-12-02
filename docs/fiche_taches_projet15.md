@@ -182,8 +182,9 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Étape 5 — Rapport de conduite de projet (semaine 2, 8 h)
 
-- [ ] Besoins et contexte, audit, solution, aide à la décision
-- [ ] Bilan : planning prévu vs réel, coûts, livrables, performance obtenue
+- [x] Besoins et contexte, audit, solution, aide à la décision : [`rapport_conduite_projet15.md`](rapport_conduite_projet15.md)
+- [x] Bilan : planning prévu vs réel (charges estimées a posteriori, ≈ 37 h pour 33 h prévues sur la partie technique), coûts, livrables, performance obtenue, critères de succès
+- [ ] Reporter le rapport dans le portfolio (page « Conduite de projet ») et compléter la page « Projet personnel »
 
 ## Étape 6 — Carte mentale et portfolio (semaine 3, 14 h)
 
