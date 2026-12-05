@@ -213,7 +213,11 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [x] Questions-réponses attendues : [`soutenance_questions.md`](soutenance_questions.md)
     - Les six thèmes de l'énoncé (gestion de projet, choix techniques, apport du portfolio, représentation du métier, objectif professionnel, compétences et axes d'amélioration), 34 questions avec une réponse courte et une preuve chacune, plus un tableau de questions pièges.
     - Chiffres repris du rapport (≈ 37 h pour 33 h, −21 % de coût, seuils au 95e centile) ; abandon de la mise en ligne complète présenté comme un arbitrage de conduite de projet.
-- [ ] Démo en direct (remplace la vidéo) : scénario court et minuté, services démarrés avant la soutenance, captures du dashboard en secours si la démo échoue
+- [x] Démo en direct (remplace la vidéo) : [`soutenance_demo.md`](soutenance_demo.md)
+    - Le rejeu complet est lancé au début du projet personnel (≈ 6:00) et tourne pendant la présentation ; la démo (9:00 – 11:30) montre le résultat : terminal, `/model/info`, dashboard, tags MLflow, puis un **retour arrière en direct**.
+    - Répétition à blanc (05/12) : pile démarrée en 20 s, rejeu `rejeu-20261205-201602` en **2 min 06** (4 promotions, coût 0,604 au lot 8, API rechargée à chaud v21 → v26), retour arrière en **13 s** (v26 → v25, v26 marquée « retirée »).
+    - Piège repéré : dans MLflow 3.18, le tableau des tags d'une version n'affiche que 5 lignes et défile à l'intérieur ; `decision` et `decision_reason` sont en dessous. Noté dans le déroulé.
+    - Captures de secours dans `docs/img/secours/` (dashboard, tags MLflow complets, Swagger) et plan de secours par type de panne (vitrine en ligne si Docker ne démarre pas).
 - [ ] Répétition chronométrée
 - [ ] Zip des livrables correctement nommé
 - [ ] Juste avant la soutenance : passer en public les dépôts privés liés dans le portfolio (P2, P3, P4, P6, P9 à P13), puis vérifier qu'aucun lien ne renvoie une 404

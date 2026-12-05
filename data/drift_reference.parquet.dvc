@@ -1,5 +1,5 @@
 outs:
-- md5: 10592b75fa10cf83c38176beee97f477
-  size: 1003473
+- md5: dc501a3108b9d16a6ffd5f76be6913ee
+  size: 996986
   hash: md5
   path: drift_reference.parquet
