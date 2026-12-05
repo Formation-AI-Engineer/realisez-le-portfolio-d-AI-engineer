@@ -191,10 +191,16 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Palier 3 — Boucle en ligne (+ 6 à 8 h, seulement s'il reste du temps)
 
-- [ ] Vérifier les conditions de l'offre gratuite de DagsHub (dépôts privés, quotas)
+- [x] Vérifier les conditions de l'offre gratuite de DagsHub (dépôts privés, quotas) — et des autres services, le 05/12/2026
+    - **DagsHub, offre Individual (0 €)** ([tarifs](https://dagshub.com/pricing)) : dépôts privés illimités **pour un usage non commercial** (c'est le cas : projet de formation), 2 collaborateurs au plus. **100 runs suivis au plus dans les dépôts privés** (illimité en public). Stockage : 20 Go d'après la liste, 200 Go d'après le tableau ; les données du projet font ≈ 180 Mo (`raw` 159 Mo, lots 15 Mo, référence 6 Mo), donc sans effet.
+    - Conséquence des 100 runs : un rejeu complet crée ≈ 14 runs (modèle initial, 9 cycles, 4 réentraînements). Le dépôt doit rester **privé**, car les données Home Credit ne peuvent pas être publiées. On a donc environ 7 rejeux en ligne : la boucle en ligne joue un cycle à la fois, et on supprime les anciens rejeux si besoin.
+    - **Neon, offre Free** ([limites](https://neon.com/docs/introduction/plans)) : 100 heures de calcul par mois et par projet, 1 Go de stockage, mise en veille après 5 min. Le journal fait quelques Mo par rejeu. Le compte existe déjà (P8).
+    - **Hugging Face** : les Spaces Docker sont payants depuis cette année (vu au palier 2). Le plan initial, « API et dashboard sur Hugging Face », ne tient plus.
+    - **Render, offre Free** ([tarifs](https://render.com/pricing), [limites](https://render.com/docs/free)) : un service web Docker, 512 Mo de RAM, 0,1 CPU, 750 h par mois, mis en veille après 15 min sans trafic (réveil ≈ 1 min), pas de disque persistant. Ça suffit pour l'API, qui ne garde rien en local : modèle lu dans le registre, journal dans Neon. Point à vérifier au déploiement : la RAM réelle de l'API (LightGBM et client MLflow).
+    - **D11 — Architecture du palier 3, révisée** : MLflow et stockage DVC sur DagsHub (privé) ; journal sur Neon ; **API sur Render** (au lieu de Hugging Face) ; **dashboard : la vitrine du portfolio**, que le workflow met à jour en commitant l'export du rejeu ; boucle lancée par GitHub Actions (bouton manuel). Coût : 0 €.
 - [ ] MLflow et stockage DVC sur DagsHub (données gardées privées)
 - [ ] Journal des prédictions sur Neon
-- [ ] API et dashboard sur Hugging Face, branchés sur DagsHub et Neon
+- [ ] API sur Render, branchée sur DagsHub et Neon ; dashboard = vitrine du portfolio, alimentée par le workflow (D11)
 - [ ] Workflow GitHub Actions qui lance `run_cycle.py` (bouton manuel)
 - [ ] Secrets (tokens DagsHub, Hugging Face, URL Neon) dans GitHub Secrets et les Spaces, jamais commités
 
