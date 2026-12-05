@@ -173,7 +173,8 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Pas de copie du dashboard : `scripts/deploy_space.py` assemble le Space à partir de `space/` (README avec l'en-tête Hugging Face, `Dockerfile`, `requirements.txt` aux versions de `uv.lock`), de `dashboard/`, de `params.yaml` et de `space/data/`. Il revérifie chaque export par la liste blanche avant l'envoi, puis publie avec `huggingface_hub` (jeton par `HF_TOKEN`, jamais écrit dans un fichier).
     - Mode **vitrine** du dashboard (`VITRINE=1`, posé par le `Dockerfile` du Space) : bandeau qui explique ce qui est publié, lien vers le code au lieu du bouton MLflow local.
     - Vérifié en local : image construite, page servie sur le port 7860, aucune exception, v21 en service, coût 0,604 au lot 8. Tests : mode vitrine, contenu du Space assemblé (aucun `.html`, `.parquet`, `.csv`, modèle).
-- [ ] (Option) Space API servant le `@champion` final (repris de `deploy_hf.py` du P8)
+- [ ] ~~(Option) Space API servant le `@champion` final (repris de `deploy_hf.py` du P8)~~ — **non retenu** (05/12/2026)
+    - **D9 — Pas d'API en ligne.** Elle publierait un modèle entraîné sur les données Home Credit et doublerait le travail de déploiement déjà fait au P8 (API sur Hugging Face). La soutenance montre l'API en direct, en local, avec son rechargement à chaud : c'est là qu'elle a un intérêt. Le temps restant va à la soutenance.
 - [ ] Vérifier qu'aucune donnée brute Home Credit n'est publiée
 - [ ] Ajouter les liens au README et au portfolio
 
