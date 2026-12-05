@@ -1,7 +1,7 @@
 """Configuration du projet, lue depuis l'environnement (``.env.local`` puis ``.env``).
 
-Toutes les adresses passent par ici : passer du palier 1 (local) aux paliers 2 et 3
-(en ligne) ne demande que de changer les variables d'environnement.
+Toutes les adresses passent par ici : passer du local à un déploiement
+en ligne ne demande que de changer les variables d'environnement.
 """
 
 from __future__ import annotations

@@ -54,7 +54,7 @@ Ces besoins se résument en deux exigences :
 |---|---|
 | **Délai court** : environ 60 h sur 3 semaines, avec un démarrage technique tardif | Périmètre minimal, réutilisation du code des Projets 6 et 8, livraison par paliers |
 | **Données privées** : Home Credit (Kaggle), redistribution limitée | Données versionnées par DVC dans un stockage privé, jamais dans Git ni en ligne |
-| **Coût nul** | Outils open source, exécution locale, offres gratuites pour les paliers en ligne |
+| **Coût nul** | Outils open source, exécution locale, offres gratuites pour la vitrine en ligne |
 | **Pas de vrai trafic de production** | Temps simulé : une référence puis 8 lots « hebdomadaires », avec des labels qui arrivent un lot plus tard |
 
 ### Critères de succès (fixés au cadrage)
@@ -136,7 +136,7 @@ flowchart TD
 | Versionnage des données | **DVC** | Git LFS, ou aucun versionnage | Données hors de Git, empreinte de chaque fichier notée sur la version du modèle ; seul outil nouveau (≈ 2 h de prise en main) |
 | Dérive | **Evidently** (repris du Projet 8) | Tests statistiques écrits à la main | Rapports HTML prêts à lire pour le diagnostic, code déjà maîtrisé |
 | Orchestration | **Script Python** (`run_cycle.py`) | Airflow | Airflow est déjà démontré au Projet 12 ; un script suffit pour rejouer le scénario, Airflow reste la cible en production |
-| Infrastructure | **`docker compose` en local**, puis paliers en ligne | Machine virtuelle cloud | Réseau et HTTPS trop longs à configurer pour le délai |
+| Infrastructure | **`docker compose` en local**, puis vitrine en ligne | Machine virtuelle cloud | Réseau et HTTPS trop longs à configurer pour le délai |
 | Modèle | **LightGBM et seuil métier du Projet 6** | Nouveaux algorithmes | Le sujet est la boucle, pas la modélisation |
 | Données | **`application_train` seul, 21 features** (décision D1) | Les 804 features et 3,5 Go de jointures du Projet 6 | Réentraînement en ≈ 10 s au lieu de plusieurs minutes |
 
@@ -152,7 +152,6 @@ commence le suivant que lorsque le précédent est terminé.
 |---|---|---|
 | 1 — Local | Boucle complète avec `docker compose` : MLflow, Postgres, API, dashboard | **Livré** (02/12/2026) |
 | 2 — Vitrine en ligne | Le dashboard, exécuté dans le navigateur sur les résultats agrégés d'un rejeu : [dashboard en ligne](https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/vitrine/) | **Livré** (05/12/2026) |
-| 3 — Boucle en ligne | DagsHub, Neon, Hugging Face, GitHub Actions | Seulement s'il reste du temps |
 
 ### Principales décisions de conception
 
@@ -269,7 +268,6 @@ des sessions de travail et des difficultés rencontrées.
 | Infrastructure (MLflow, Postgres, API, dashboard en local) | **0 €** |
 | Outils (MLflow, DVC, Evidently, FastAPI, Streamlit, Docker) | **0 €**, open source |
 | Vitrine en ligne (palier 2) | **0 €** : page du portfolio GitHub Pages ; un Space Hugging Face Docker aurait coûté ≈ 9 $/mois |
-| Palier 3 (DagsHub, Neon, GitHub Actions) | **0 €** avec les offres gratuites (conditions de DagsHub à vérifier) |
 | Calcul | Un rejeu complet prend 3 à 5 min sur un ordinateur portable ; un réentraînement ≈ 10 s |
 
 ### Livrables
@@ -287,7 +285,6 @@ des sessions de travail et des difficultés rencontrées.
 | Carte mentale | **Validée** par le mentor (02/12) |
 | Portfolio (GitHub Pages) | En ligne, en cours de finalisation |
 | Palier 2 (vitrine en ligne) | **Livré** : [dashboard en ligne](https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/vitrine/) |
-| Palier 3 (boucle en ligne) | Non commencé, optionnel |
 
 ### Performance : bilan des critères de succès
 
@@ -353,9 +350,10 @@ Deux problèmes non prévus ont été rencontrés et résolus :
 - Le **modèle utilise 21 features** au lieu de 804 : son AUC est plus basse qu'au Projet 8. Le sujet était la
   boucle, pas la performance absolue.
 - La boucle est **lancée par un script**, pas par un ordonnanceur. En production, elle serait confiée à Airflow ou
-  à GitHub Actions (palier 3).
+  à GitHub Actions.
 
 ### Suites possibles
 
-1. **Palier 3** : faire tourner la même boucle en ligne (DagsHub, Neon, GitHub Actions), sans changer le code.
+1. **Boucle en ligne** : MLflow hébergé, journal sur une base en ligne et cycle lancé chaque semaine par un
+   ordonnanceur. Le code ne change pas : toutes les adresses passent par la configuration.
 2. Ajouter une **validation humaine** avant promotion, pour les changements de modèle à fort enjeu.

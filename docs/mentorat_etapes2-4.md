@@ -359,7 +359,6 @@ n'y a ni planificateur (cron, Airflow) ni workflow programmé.
   README).
 - En production, un ordonnanceur (Airflow, GitHub Actions planifié) lancerait un cycle par semaine. Le code du cycle
   ne change pas, seul le déclenchement change.
-- Le palier 3 prévoyait un workflow GitHub Actions, mais à bouton manuel ; il n'a pas été fait, faute de temps.
 
 > « Le rejeu compresse 9 semaines en quelques minutes pour la démonstration. En production, un ordonnanceur
 > lancerait un cycle par semaine. »

@@ -3,7 +3,7 @@
 **Sujet** : Réalisez le portfolio d'AI Engineer
 **Projet technique** : boucle MLOps fermée sur le scoring crédit Prêt à Dépenser (suite des Projets 6 et 8)
 **Cadrage** : [`fiche_cadrage_projet15.md`](fiche_cadrage_projet15.md)
-**Charge** : environ 60 h sur 3 semaines pour le palier 1, + 4 à 5 h pour le palier 2, + 6 à 8 h pour le palier 3 (contrainte de délai forte : le périmètre reste minimal)
+**Charge** : environ 60 h sur 3 semaines pour le palier 1, + 4 à 5 h pour le palier 2 (contrainte de délai forte : le périmètre reste minimal)
 
 ## Paliers de livraison
 
@@ -11,7 +11,6 @@
 |--------|---------|--------|
 | 1 — Local | Boucle complète avec `docker compose`, démo en direct en soutenance (pas de vidéo, décision du 02/12/2026) | Obligatoire — **terminé** (02/12/2026) |
 | 2 — Vitrine en ligne | Le dashboard dans le navigateur, sur une page du portfolio (résultats exportés, sans données brutes) | Conseillé — **terminé** (05/12/2026) |
-| 3 — Boucle en ligne | DagsHub (MLflow + DVC), Neon, Hugging Face, GitHub Actions | Seulement s'il reste du temps |
 
 Règle : on n'attaque un palier que lorsque le précédent est terminé et présentable.
 
@@ -73,7 +72,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 ## Étape 2 — Registre et API (semaine 1, 6 h)
 
 - [x] Lancer le serveur MLflow (backend SQLite, artefacts locaux) : `docker compose up -d`, image `mlflow:v3.18.0` (même version que le client), artefacts servis par le serveur (`--serve-artifacts`), accès limité à `localhost` et au nom `mlflow` (`--allowed-hosts`)
-- [x] Faire passer toutes les adresses par la configuration (`MLFLOW_TRACKING_URI`, `DATABASE_URL`) pour préparer les paliers 2 et 3 : `mlops/config.py` + `.env.example` (ajout de `MLFLOW_EXPERIMENT`, `JOURNAL_ENABLED`, `ADMIN_TOKEN`)
+- [x] Faire passer toutes les adresses par la configuration (`MLFLOW_TRACKING_URI`, `DATABASE_URL`) pour préparer la mise en ligne : `mlops/config.py` + `.env.example` (ajout de `MLFLOW_EXPERIMENT`, `JOURNAL_ENABLED`, `ADMIN_TOKEN`)
 - [x] Entraîner le modèle initial, l'enregistrer et lui poser l'alias `@champion` (`mlops/training.py`, `mlops/registry.py`) : version 1, AUC 0,759, coût 0,518, seuil 0,47 (calibration 20 % de la référence). Chaque version porte son seuil et l'empreinte DVC de ses données ; le run garde réglages, métriques et commit
 - [x] Faire charger `models:/credit-scoring@champion` par l'API, avec un rechargement à chaud (`app/`) : `POST /predict`, `/predict/batch`, `GET /model/info`, `POST /admin/reload` (jeton optionnel). Vérifié sur les vrais lots : mêmes AUC et coûts que la calibration (lot 1 : 0,756 / 0,537 ; lot 8 : 0,693 / 0,766), 25 000 demandes en 4 à 8 s
 - [x] Journaliser les prédictions dans Postgres (repris du P8) : `app/journal.py`, Postgres dans `docker-compose.yml`. Une ligne par demande (identifiant, lot, **version du modèle**, probabilité, seuil, décision, 21 features vues), écriture par `COPY`, *best-effort*. Vérifié : lots 1 et 8 journalisés, labels raccordés par `sk_id_curr`, AUC identiques (0,756 / 0,693) ; ~0,9 Ko par ligne (~180 Mo pour le scénario complet)
@@ -188,21 +187,6 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [x] Ajouter les liens au README et au rapport
     - README : lien vers le dashboard en ligne, section « Vitrine en ligne » (commandes d'export et de génération).
     - Rapport (et page « Conduite de projet », régénérée par `sync_rapport.py`) : palier 2 livré, décisions D8 à D10, charge ≈ 6 h pour 4 à 5 h prévues (+1 h : passage du Space à la page du portfolio), coût 0 €.
-
-## Palier 3 — Boucle en ligne (+ 6 à 8 h, seulement s'il reste du temps)
-
-- [x] Vérifier les conditions de l'offre gratuite de DagsHub (dépôts privés, quotas) — et des autres services, le 05/12/2026
-    - **DagsHub, offre Individual (0 €)** ([tarifs](https://dagshub.com/pricing)) : dépôts privés illimités **pour un usage non commercial** (c'est le cas : projet de formation), 2 collaborateurs au plus. **100 runs suivis au plus dans les dépôts privés** (illimité en public). Stockage : 20 Go d'après la liste, 200 Go d'après le tableau ; les données du projet font ≈ 180 Mo (`raw` 159 Mo, lots 15 Mo, référence 6 Mo), donc sans effet.
-    - Conséquence des 100 runs : un rejeu complet crée ≈ 14 runs (modèle initial, 9 cycles, 4 réentraînements). Le dépôt doit rester **privé**, car les données Home Credit ne peuvent pas être publiées. On a donc environ 7 rejeux en ligne : la boucle en ligne joue un cycle à la fois, et on supprime les anciens rejeux si besoin.
-    - **Neon, offre Free** ([limites](https://neon.com/docs/introduction/plans)) : 100 heures de calcul par mois et par projet, 1 Go de stockage, mise en veille après 5 min. Le journal fait quelques Mo par rejeu. Le compte existe déjà (P8).
-    - **Hugging Face** : les Spaces Docker sont payants depuis cette année (vu au palier 2). Le plan initial, « API et dashboard sur Hugging Face », ne tient plus.
-    - **Render, offre Free** ([tarifs](https://render.com/pricing), [limites](https://render.com/docs/free)) : un service web Docker, 512 Mo de RAM, 0,1 CPU, 750 h par mois, mis en veille après 15 min sans trafic (réveil ≈ 1 min), pas de disque persistant. Ça suffit pour l'API, qui ne garde rien en local : modèle lu dans le registre, journal dans Neon. Point à vérifier au déploiement : la RAM réelle de l'API (LightGBM et client MLflow).
-    - **D11 — Architecture du palier 3, révisée** : MLflow et stockage DVC sur DagsHub (privé) ; journal sur Neon ; **API sur Render** (au lieu de Hugging Face) ; **dashboard : la vitrine du portfolio**, que le workflow met à jour en commitant l'export du rejeu ; boucle lancée par GitHub Actions (bouton manuel). Coût : 0 €.
-- [ ] MLflow et stockage DVC sur DagsHub (données gardées privées)
-- [ ] Journal des prédictions sur Neon
-- [ ] API sur Render, branchée sur DagsHub et Neon ; dashboard = vitrine du portfolio, alimentée par le workflow (D11)
-- [ ] Workflow GitHub Actions qui lance `run_cycle.py` (bouton manuel)
-- [ ] Secrets (tokens DagsHub, Hugging Face, URL Neon) dans GitHub Secrets et les Spaces, jamais commités
 
 ## Étape 5 — Rapport de conduite de projet (semaine 2, 8 h)
 

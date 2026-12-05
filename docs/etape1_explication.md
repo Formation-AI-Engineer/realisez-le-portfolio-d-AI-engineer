@@ -174,7 +174,7 @@ DVC range le fichier lui-même ailleurs.
 ## Pas 8 — Configuration, tests et publication
 
 - **`mlops/config.py`** centralise la configuration : adresse MLflow, base de données, seuil
-  métier, paramètres de `params.yaml`. Passer en ligne (paliers 2 et 3) ne demandera que de
+  métier, paramètres de `params.yaml`. Passer en ligne ne demandera que de
   changer des variables d'environnement.
 - **`tests/test_data.py`** (12 tests) vérifie :
     - le nettoyage et l'encodage ;

@@ -72,9 +72,8 @@ Le projet avance par paliers. À chaque palier, le projet est présentable. Tout
 | --- | --- | --- | --- |
 | 1 — Local | Boucle complète avec `docker compose`, démonstration en direct en soutenance (pas de vidéo, décision du 02/12/2026) | inclus dans les 60 h | Obligatoire |
 | 2 — Vitrine en ligne | Space Hugging Face (Streamlit) qui rejoue le scénario à partir des résultats exportés : versions, performance par lot, dérive, décisions. API servant le `@champion` final en option. Uniquement des métriques agrégées et le modèle, sans données brutes. | + 4 à 5 h | Conseillé |
-| 3 — Boucle en ligne | MLflow et stockage DVC sur DagsHub, journal sur Neon, API et dashboard sur Hugging Face, boucle lancée par GitHub Actions | + 6 à 8 h | Seulement s'il reste du temps |
 
-Les données Home Credit viennent d'une compétition Kaggle, dont le règlement limite la redistribution. Elles restent donc privées à tous les paliers. Les conditions de l'offre gratuite de DagsHub (dépôts privés, quotas) sont à vérifier avant le palier 3.
+Les données Home Credit viennent d'une compétition Kaggle, dont le règlement limite la redistribution. Elles restent donc privées à tous les paliers.
 
 ## Règles de décision et critères de succès
 
@@ -94,7 +93,7 @@ Le projet est réussi si :
 
 ## Planning, coûts et risques
 
-La charge du palier 1 est estimée à environ 60 h sur 3 semaines, dont 33 h pour la partie technique. Le palier 2 ajoute 4 à 5 h, le palier 3 encore 6 à 8 h. Le coût d'infrastructure reste nul à tous les paliers, grâce aux offres gratuites.
+La charge du palier 1 est estimée à environ 60 h sur 3 semaines, dont 33 h pour la partie technique. Le palier 2 ajoute 4 à 5 h. Le coût d'infrastructure reste nul à tous les paliers, grâce aux offres gratuites.
 
 | Semaine | Bloc | Charge |
 | --- | --- | --- |
@@ -108,7 +107,6 @@ La charge du palier 1 est estimée à environ 60 h sur 3 semaines, dont 33 h pou
 | 3 | Carte mentale | 4 h |
 | 3 | Portfolio | 10 h |
 | 3 | Préparation de la soutenance | 5 h |
-| 3 | Palier 3 : boucle en ligne (s'il reste du temps) | + 6 à 8 h |
 
 | Risque | Parade |
 | --- | --- |
@@ -121,6 +119,6 @@ La charge du palier 1 est estimée à environ 60 h sur 3 semaines, dont 33 h pou
 ## À valider avec le mentor
 
 - [x] Une extension des Projets 6 et 8 est-elle acceptée comme projet personnel, ou faut-il le repli Bike Sharing ? → **Validé par le mentor le 24/11/2026 (option A)**
-- [ ] Le palier 1 (local + vidéo) suffit-il, ou une démo en ligne est-elle attendue (palier 2 ou 3) ?
+- [ ] Le palier 1 (local + vidéo) suffit-il, ou une démo en ligne est-elle attendue (palier 2) ?
 - [x] Quel support pour le portfolio : GitHub Pages ou PDF ? → **GitHub Pages**
 - [ ] Quel format est attendu pour le rapport de conduite de projet ?
