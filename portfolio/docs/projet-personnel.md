@@ -23,6 +23,11 @@ modèle se dégrade de lot en lot ; avec la boucle, il est réentraîné et remp
 
 ![Coût métier et AUC par lot, avec et sans la boucle](assets/boucle_avec_sans.png)
 
+[Ouvrir le dashboard en ligne](vitrine/index.html){ .md-button .md-button--primary }
+Le dashboard de la boucle tourne directement dans le navigateur, sur les résultats de ce rejeu :
+versions, performance et dérive par lot, décisions. Seules des métriques agrégées y sont publiées.
+Le premier chargement prend de 10 à 30 s.
+
 <div class="grid cards" markdown>
 
 -   **−21 % de coût métier**

@@ -29,6 +29,7 @@ MLFLOW_UI = os.environ.get("MLFLOW_UI_URL", "http://localhost:5000")
 # ni rapport Evidently (valeurs individuelles des clients, non publiées).
 VITRINE = os.environ.get("VITRINE", "") == "1"
 REPO_URL = "https://github.com/Formation-AI-Engineer/realisez-le-portfolio-d-AI-engineer"
+PORTFOLIO_URL = "https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/"
 
 st.set_page_config(page_title="Boucle MLOps — scoring crédit", page_icon="🔁", layout="wide")
 
@@ -83,6 +84,7 @@ with st.sidebar:
         "sur le même jeu de test"
     )
     if VITRINE:
+        st.link_button("Portfolio (projet personnel)", PORTFOLIO_URL + "projet-personnel/")
         st.link_button("Code source (GitHub)", REPO_URL)
     else:
         st.link_button("Ouvrir MLflow (registre, runs)", MLFLOW_UI)

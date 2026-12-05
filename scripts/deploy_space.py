@@ -35,8 +35,12 @@ SPACE_FILES = ["README.md", "Dockerfile", "requirements.txt"]
 DASHBOARD_FILES = ["__init__.py", "app.py", "data.py"]
 
 
-def build(dest: Path) -> list[str]:
-    """Copie le contenu du Space dans ``dest`` et renvoie la liste des fichiers."""
+def build(dest: Path, docker: bool = True) -> list[str]:
+    """Copie le contenu du Space dans ``dest`` et renvoie la liste des fichiers.
+
+    Avec ``docker=False`` (vitrine du portfolio, ``scripts/build_vitrine.py``), seulement le
+    dashboard, ``params.yaml`` et les exports, sans les fichiers propres au Space Docker.
+    """
     data = ROOT / "space" / "data"
     exports = sorted(data.glob("*/cycles.jsonl"))
     if not exports:
@@ -47,7 +51,7 @@ def build(dest: Path) -> list[str]:
                 raise UnsafeExport(f"{path} : export à refaire")
 
     dest.mkdir(parents=True, exist_ok=True)
-    for name in SPACE_FILES:
+    for name in SPACE_FILES if docker else []:
         shutil.copy2(ROOT / "space" / name, dest / name)
     shutil.copy2(ROOT / "params.yaml", dest / "params.yaml")
     (dest / "dashboard").mkdir(exist_ok=True)

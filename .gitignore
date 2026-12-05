@@ -39,3 +39,6 @@ portfolio/site/
 
 # CV (contient des coordonnées personnelles)
 CV_*.pdf
+
+# Vitrine du dashboard : générée par scripts/build_vitrine.py (workflow Pages)
+portfolio/docs/vitrine/

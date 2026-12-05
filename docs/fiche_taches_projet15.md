@@ -163,7 +163,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [x] README final : résultat chiffré (graphique avec/sans boucle `docs/img/boucle_avec_sans.png`, tableau des décisions), architecture, règles de décision, lancement, cycle pas à pas, API, données, tests et CI, limites
 - [x] **Palier 1 terminé** : le scénario complet se rejoue en local en une commande
 
-## Palier 2 — Vitrine Hugging Face (semaine 2, + 4 à 5 h, conseillé)
+## Palier 2 — Vitrine en ligne (semaine 2, + 4 à 5 h, conseillé)
 
 - [x] Exporter les résultats du scénario (versions, performance par lot, dérive, décisions) en fichiers agrégés
     - `scripts/export_space.py` : copie le `cycles.jsonl` d'un rejeu dans `space/data/<rejeu>/` (17 Ko pour `rejeu-20261202-123526`). Chaque ligne passe une **liste blanche** : champs connus seulement, métriques numériques, listes de noms de features ; tout écart arrête l'export.
@@ -179,7 +179,13 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Contenu assemblé (8 fichiers, 42 Ko) : code du dashboard, `params.yaml`, README, `Dockerfile`, `requirements.txt` et un `cycles.jsonl` de 17 Ko. Aucun identifiant client (`SK_ID_CURR`), aucune colonne `TARGET`, aucun chemin local.
     - Dans `cycles.jsonl`, toutes les valeurs sont des agrégats : métriques calculées sur 25 000 demandes (12 500 pour le jeu de test commun), distances de dérive par feature, décisions. Les seules listes sont des noms de features.
     - Trois garde-fous : liste blanche à l'export, nouveau contrôle à l'assemblage, test qui refuse tout `.html`, `.parquet`, `.csv` ou modèle dans le Space.
-- [ ] Ajouter les liens au README et au portfolio
+- [x] **Publication : page du portfolio au lieu d'un Space** (05/12/2026)
+    - Le 05/12, la création du Space Docker a été refusée (erreur 402) : Hugging Face réserve maintenant les Spaces Docker et Streamlit à l'offre PRO (≈ 9 $/mois) ; seuls les Spaces statiques restent gratuits. Rien n'a été publié.
+    - **D10 — Le dashboard tourne dans le navigateur, sur le portfolio GitHub Pages.** stlite (Streamlit compilé pour le navigateur avec Pyodide) exécute `dashboard/app.py` sans changement. Coût nul, aucun nouveau compte, un seul lien pour le jury. Contrepartie : 25 à 30 s de chargement à la première visite. Les fichiers du Space Docker restent dans `space/`, prêts si l'offre change.
+    - `scripts/build_vitrine.py` génère `portfolio/docs/vitrine/` (non versionné) avec les mêmes contrôles que le Space : dashboard, `params.yaml`, exports agrégés, et une page stlite 1.13.0 (Streamlit 1.65). Le workflow Pages lance le script avant `mkdocs build` et se déclenche aussi sur `dashboard/`, `space/data/` et le script.
+    - Bouton « Ouvrir le dashboard en ligne » sur la page « Projet personnel » ; dans le dashboard, boutons « Portfolio » et « Code source ».
+    - Vérifié dans Chromium sans interface, depuis le site construit servi sous un sous-chemin : rendu en 26 s, aucune exception, 6 graphiques, v21 en service, coût 0,604 au lot 8, export CSV des décisions téléchargé.
+- [ ] Ajouter les liens au README et au rapport
 
 ## Palier 3 — Boucle en ligne (+ 6 à 8 h, seulement s'il reste du temps)
 

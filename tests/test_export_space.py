@@ -77,3 +77,16 @@ def test_space_assemble_sans_donnees_brutes(tmp_path):
     assert sorted(extra) == ["Dockerfile", "README.md", "params.yaml", "requirements.txt"]
     assert all(f.endswith("cycles.jsonl") for f in files if f.startswith("data/"))
     assert not any(f.endswith((".html", ".parquet", ".csv", ".joblib", ".pkl")) for f in files)
+
+
+def test_vitrine_portfolio(tmp_path):
+    """Vitrine stlite : page qui monte le dashboard et les seuls exports agrégés."""
+    import build_vitrine
+
+    files = build_vitrine.generate(tmp_path / "vitrine")
+    assert "index.html" in files and "Dockerfile" not in files
+    page = (tmp_path / "vitrine" / "index.html").read_text(encoding="utf-8")
+    assert '"entrypoint": "vitrine.py"' in page
+    for f in files[1:]:  # chaque fichier copié est monté par la page
+        assert f'"./{f}"' in page
+    assert not any(f.endswith((".html", ".parquet", ".csv")) for f in files[1:])

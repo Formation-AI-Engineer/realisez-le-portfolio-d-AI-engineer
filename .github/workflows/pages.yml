@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "portfolio/**"
+      - "dashboard/**"
+      - "space/data/**"
+      - "scripts/build_vitrine.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -23,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+      - name: Générer la vitrine du dashboard (stlite)
+        run: python3 scripts/build_vitrine.py
       - name: Construire le site
         working-directory: portfolio
         run: uvx --from "mkdocs-material>=9.6,<10" --with "mkdocs-glightbox>=0.4,<1" mkdocs build --strict
