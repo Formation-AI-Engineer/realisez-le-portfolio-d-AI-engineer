@@ -210,7 +210,9 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 - [x] Plan de présentation (15 min) : [`soutenance_plan.md`](soutenance_plan.md)
     - Ordre imposé par l'énoncé : méthodologie du portfolio, profil, compétences, projets, projet personnel (besoins, solution, bilan), apport de la rédaction et de la réflexivité. Dix parties minutées, avec l'écran à montrer et les phrases clés.
     - Support : le portfolio en ligne, sans diaporama. Démo de 2 min 30 au milieu du projet personnel. Repères de temps (6:00, 11:30) et parties à raccourcir en cas de retard.
-- [ ] Questions-réponses attendues : gestion de projet, choix techniques, objectif professionnel, axes d'amélioration
+- [x] Questions-réponses attendues : [`soutenance_questions.md`](soutenance_questions.md)
+    - Les six thèmes de l'énoncé (gestion de projet, choix techniques, apport du portfolio, représentation du métier, objectif professionnel, compétences et axes d'amélioration), 34 questions avec une réponse courte et une preuve chacune, plus un tableau de questions pièges.
+    - Chiffres repris du rapport (≈ 37 h pour 33 h, −21 % de coût, seuils au 95e centile) ; abandon de la mise en ligne complète présenté comme un arbitrage de conduite de projet.
 - [ ] Démo en direct (remplace la vidéo) : scénario court et minuté, services démarrés avant la soutenance, captures du dashboard en secours si la démo échoue
 - [ ] Répétition chronométrée
 - [ ] Zip des livrables correctement nommé
