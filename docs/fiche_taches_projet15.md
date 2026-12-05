@@ -218,8 +218,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Répétition à blanc (05/12) : pile démarrée en 20 s, rejeu `rejeu-20261205-201602` en **2 min 06** (4 promotions, coût 0,604 au lot 8, API rechargée à chaud v21 → v26), retour arrière en **13 s** (v26 → v25, v26 marquée « retirée »).
     - Piège repéré : dans MLflow 3.18, le tableau des tags d'une version n'affiche que 5 lignes et défile à l'intérieur ; `decision` et `decision_reason` sont en dessous. Noté dans le déroulé.
     - Captures de secours dans `docs/img/secours/` (dashboard, tags MLflow complets, Swagger) et plan de secours par type de panne (vitrine en ligne si Docker ne démarre pas).
-- [ ] Répétition chronométrée
 - [x] Zip des livrables correctement nommé : `livrables/Realisez_le_portfolio_d_AI_Engineer_CAMARA_Lamine.zip`
     - Il contient `CAMARA_Lamine_1_portfolio_102026.pdf` (projet démarré en octobre 2026) : une page de liens cliquables vers le portfolio, le rapport, le projet technique, le projet personnel et le dashboard en ligne. Les 5 liens répondent (HTTP 200).
     - Généré par `livrables/build_livrables.py` (impression PDF par Chromium).
 - [ ] Juste avant la soutenance : passer en public les dépôts privés liés dans le portfolio (P2, P3, P4, P6, P9 à P13), puis vérifier qu'aucun lien ne renvoie une 404
+    - Vérifié le 05/12 : 9 dépôts encore privés (404) dans l'organisation `Formation-AI-Engineer` : `requetez-services-IA` (P2), `predisez-la-consommation-d-energie-des-batiments` (P3), `classifiez-automatiquement-des-informations` (P4), `initiez-vous-au-MLOps-1` (P6), `realisez-le-cadrage-d-un-projet-ia` (P9), `labellisez-et-appliquez-des-approches-semi-supervisees-en-traitement-d-images` (P10), `entrainez-votre-agent-RL` (P11), `extrayez-des-donnees-multimodales-de-sites-web` (P12), `mettez-en-place-un-agent-IA` (P13). Les autres liens répondent.
+    - Pour chacun : *Settings → General → Danger Zone → Change visibility → Make public*. Avant, vérifier qu'aucun ne contient de secret (`.env`, jetons) ni de données sous licence.
+- [ ] Répétition chronométrée (à faire soi-même, avec le [plan](soutenance_plan.md) et la [démo](soutenance_demo.md)) : viser 14 à 15 min, jamais moins de 10 ni plus de 20
