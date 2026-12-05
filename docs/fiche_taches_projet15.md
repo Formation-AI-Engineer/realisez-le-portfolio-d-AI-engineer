@@ -219,5 +219,7 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Piège repéré : dans MLflow 3.18, le tableau des tags d'une version n'affiche que 5 lignes et défile à l'intérieur ; `decision` et `decision_reason` sont en dessous. Noté dans le déroulé.
     - Captures de secours dans `docs/img/secours/` (dashboard, tags MLflow complets, Swagger) et plan de secours par type de panne (vitrine en ligne si Docker ne démarre pas).
 - [ ] Répétition chronométrée
-- [ ] Zip des livrables correctement nommé
+- [x] Zip des livrables correctement nommé : `livrables/Realisez_le_portfolio_d_AI_Engineer_CAMARA_Lamine.zip`
+    - Il contient `CAMARA_Lamine_1_portfolio_102026.pdf` (projet démarré en octobre 2026) : une page de liens cliquables vers le portfolio, le rapport, le projet technique, le projet personnel et le dashboard en ligne. Les 5 liens répondent (HTTP 200).
+    - Généré par `livrables/build_livrables.py` (impression PDF par Chromium).
 - [ ] Juste avant la soutenance : passer en public les dépôts privés liés dans le portfolio (P2, P3, P4, P6, P9 à P13), puis vérifier qu'aucun lien ne renvoie une 404
