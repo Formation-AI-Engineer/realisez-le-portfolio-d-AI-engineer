@@ -165,7 +165,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Palier 2 — Vitrine Hugging Face (semaine 2, + 4 à 5 h, conseillé)
 
-- [ ] Exporter les résultats du scénario (versions, performance par lot, dérive, décisions) en fichiers agrégés
+- [x] Exporter les résultats du scénario (versions, performance par lot, dérive, décisions) en fichiers agrégés
+    - `scripts/export_space.py` : copie le `cycles.jsonl` d'un rejeu dans `space/data/<rejeu>/` (17 Ko pour `rejeu-20261202-123526`). Chaque ligne passe une **liste blanche** : champs connus seulement, métriques numériques, listes de noms de features ; tout écart arrête l'export.
+    - **D8 — Pas de rapport Evidently dans la vitrine.** Les rapports HTML (4 Mo par lot) contiennent des nuages de points avec des valeurs individuelles de clients Home Credit. Ils restent en local ; le dashboard masque déjà la section quand le rapport manque. Le chemin local du rapport est remplacé par `null`.
+    - Tests `tests/test_export_space.py` : rapport retiré, champ inconnu ou valeurs individuelles refusés, export relu par `dashboard.data.load_replay`.
 - [ ] Space Streamlit qui lit ces exports (repris du `streamlit_space/` du P8)
 - [ ] (Option) Space API servant le `@champion` final (repris de `deploy_hf.py` du P8)
 - [ ] Vérifier qu'aucune donnée brute Home Credit n'est publiée
