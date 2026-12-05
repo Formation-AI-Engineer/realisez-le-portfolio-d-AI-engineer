@@ -207,7 +207,9 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
 
 ## Étape 7 — Soutenance (semaine 3, 5 h)
 
-- [ ] Plan de présentation (15 min)
+- [x] Plan de présentation (15 min) : [`soutenance_plan.md`](soutenance_plan.md)
+    - Ordre imposé par l'énoncé : méthodologie du portfolio, profil, compétences, projets, projet personnel (besoins, solution, bilan), apport de la rédaction et de la réflexivité. Dix parties minutées, avec l'écran à montrer et les phrases clés.
+    - Support : le portfolio en ligne, sans diaporama. Démo de 2 min 30 au milieu du projet personnel. Repères de temps (6:00, 11:30) et parties à raccourcir en cas de retard.
 - [ ] Questions-réponses attendues : gestion de projet, choix techniques, objectif professionnel, axes d'amélioration
 - [ ] Démo en direct (remplace la vidéo) : scénario court et minuté, services démarrés avant la soutenance, captures du dashboard en secours si la démo échoue
 - [ ] Répétition chronométrée
