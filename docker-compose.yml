@@ -52,7 +52,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 120s # premier démarrage lent (migrations de la base SQLite)
+      # Démarrage lent (jusqu'à 5 à 6 min sous WSL avec beaucoup de runs) : les échecs pendant
+      # ce délai ne comptent pas, et le service passe « healthy » dès le premier succès.
+      start_period: 600s
 
   # API de scoring : charge @champion au démarrage, le recharge sur POST /admin/reload.
   api:
