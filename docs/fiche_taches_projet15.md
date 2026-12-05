@@ -175,7 +175,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - Vérifié en local : image construite, page servie sur le port 7860, aucune exception, v21 en service, coût 0,604 au lot 8. Tests : mode vitrine, contenu du Space assemblé (aucun `.html`, `.parquet`, `.csv`, modèle).
 - [ ] ~~(Option) Space API servant le `@champion` final (repris de `deploy_hf.py` du P8)~~ — **non retenu** (05/12/2026)
     - **D9 — Pas d'API en ligne.** Elle publierait un modèle entraîné sur les données Home Credit et doublerait le travail de déploiement déjà fait au P8 (API sur Hugging Face). La soutenance montre l'API en direct, en local, avec son rechargement à chaud : c'est là qu'elle a un intérêt. Le temps restant va à la soutenance.
-- [ ] Vérifier qu'aucune donnée brute Home Credit n'est publiée
+- [x] Vérifier qu'aucune donnée brute Home Credit n'est publiée
+    - Contenu assemblé (8 fichiers, 42 Ko) : code du dashboard, `params.yaml`, README, `Dockerfile`, `requirements.txt` et un `cycles.jsonl` de 17 Ko. Aucun identifiant client (`SK_ID_CURR`), aucune colonne `TARGET`, aucun chemin local.
+    - Dans `cycles.jsonl`, toutes les valeurs sont des agrégats : métriques calculées sur 25 000 demandes (12 500 pour le jeu de test commun), distances de dérive par feature, décisions. Les seules listes sont des noms de features.
+    - Trois garde-fous : liste blanche à l'export, nouveau contrôle à l'assemblage, test qui refuse tout `.html`, `.parquet`, `.csv` ou modèle dans le Space.
 - [ ] Ajouter les liens au README et au portfolio
 
 ## Palier 3 — Boucle en ligne (+ 6 à 8 h, seulement s'il reste du temps)
