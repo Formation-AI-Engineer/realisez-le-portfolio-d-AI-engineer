@@ -10,7 +10,7 @@
 | Palier | Contenu | Statut |
 |--------|---------|--------|
 | 1 — Local | Boucle complète avec `docker compose`, démo en direct en soutenance (pas de vidéo, décision du 02/12/2026) | Obligatoire — **terminé** (02/12/2026) |
-| 2 — Vitrine en ligne | Space Hugging Face qui rejoue le scénario (résultats exportés, sans données brutes) | Conseillé |
+| 2 — Vitrine en ligne | Le dashboard dans le navigateur, sur une page du portfolio (résultats exportés, sans données brutes) | Conseillé — **terminé** (05/12/2026) |
 | 3 — Boucle en ligne | DagsHub (MLflow + DVC), Neon, Hugging Face, GitHub Actions | Seulement s'il reste du temps |
 
 Règle : on n'attaque un palier que lorsque le précédent est terminé et présentable.
@@ -185,7 +185,9 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - `scripts/build_vitrine.py` génère `portfolio/docs/vitrine/` (non versionné) avec les mêmes contrôles que le Space : dashboard, `params.yaml`, exports agrégés, et une page stlite 1.13.0 (Streamlit 1.65). Le workflow Pages lance le script avant `mkdocs build` et se déclenche aussi sur `dashboard/`, `space/data/` et le script.
     - Bouton « Ouvrir le dashboard en ligne » sur la page « Projet personnel » ; dans le dashboard, boutons « Portfolio » et « Code source ».
     - Vérifié dans Chromium sans interface, depuis le site construit servi sous un sous-chemin : rendu en 26 s, aucune exception, 6 graphiques, v21 en service, coût 0,604 au lot 8, export CSV des décisions téléchargé.
-- [ ] Ajouter les liens au README et au rapport
+- [x] Ajouter les liens au README et au rapport
+    - README : lien vers le dashboard en ligne, section « Vitrine en ligne » (commandes d'export et de génération).
+    - Rapport (et page « Conduite de projet », régénérée par `sync_rapport.py`) : palier 2 livré, décisions D8 à D10, charge ≈ 6 h pour 4 à 5 h prévues (+1 h : passage du Space à la page du portfolio), coût 0 €.
 
 ## Palier 3 — Boucle en ligne (+ 6 à 8 h, seulement s'il reste du temps)
 

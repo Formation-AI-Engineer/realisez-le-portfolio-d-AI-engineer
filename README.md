@@ -13,6 +13,8 @@ Registry** et l'API le recharge sans redéploiement. Les données sont versionn�
 > · Suivi et décisions : [`docs/fiche_taches_projet15.md`](docs/fiche_taches_projet15.md)
 > · Étape 1 expliquée : [`docs/etape1_explication.md`](docs/etape1_explication.md)
 > · Portfolio : <https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/> (sources dans `portfolio/`)
+> · **Dashboard en ligne** : <https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/vitrine/>
+> (exécuté dans le navigateur sur les résultats agrégés d'un rejeu, premier chargement de 10 à 30 s)
 
 ## Résultat
 
@@ -157,6 +159,21 @@ limites aux seuils), promotion, refus et retours arrière successifs, API qui se
 version, rechargement à chaud, rejeu complet sur un petit scénario, dashboard. La CI GitHub Actions lance ruff et
 pytest avec un vrai Postgres, et construit les deux images Docker.
 
+## Vitrine en ligne (palier 2)
+
+Le même dashboard est publié dans le portfolio, sans serveur : stlite (Streamlit compilé pour le navigateur) exécute
+`dashboard/app.py` sur un rejeu exporté. Seules des métriques agrégées par lot sont publiées ; les rapports
+Evidently, qui contiennent des valeurs individuelles de clients, restent en local.
+
+```bash
+uv run python scripts/export_space.py            # exporte le dernier rejeu (liste blanche) dans space/data/
+python3 scripts/build_vitrine.py                 # génère portfolio/docs/vitrine/ (fait aussi par le workflow Pages)
+python3 -m http.server -d portfolio/docs/vitrine 8765   # aperçu sur http://localhost:8765
+```
+
+Commiter `space/data/` publie le nouveau rejeu au prochain déploiement du portfolio. `space/` contient aussi un Space
+Hugging Face Docker prêt (`scripts/deploy_space.py`), non publié : ces Spaces sont devenus payants.
+
 ## Structure du dépôt
 
 ```
@@ -164,7 +181,8 @@ pytest avec un vrai Postgres, et construit les deux images Docker.
 ├── mlops/       # Boucle : données et lots, dérive, entraînement, réentraînement, promotion, registre, cycle
 ├── app/         # API FastAPI qui sert le modèle @champion, journal Postgres
 ├── dashboard/   # Dashboard Streamlit (lit reports/<rejeu>/cycles.jsonl)
-├── scripts/     # run_cycle.py (rejeu), calibration de la dérive et des seuils
+├── scripts/     # run_cycle.py (rejeu), calibration de la dérive et des seuils, export et vitrine en ligne
+├── space/       # Vitrine : résultats exportés (data/) et Space Hugging Face Docker
 ├── tests/       # Tests pytest
 ├── docs/        # Fiche de cadrage, suivi des tâches et décisions, rapport de conduite de projet
 ├── portfolio/   # Portfolio MkDocs, publié sur GitHub Pages

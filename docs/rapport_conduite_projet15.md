@@ -151,7 +151,7 @@ commence le suivant que lorsque le précédent est terminé.
 | Palier | Contenu | Statut |
 |---|---|---|
 | 1 — Local | Boucle complète avec `docker compose` : MLflow, Postgres, API, dashboard | **Livré** (02/12/2026) |
-| 2 — Vitrine en ligne | Space Hugging Face qui rejoue les résultats, sans données brutes | Conseillé, non commencé |
+| 2 — Vitrine en ligne | Le dashboard, exécuté dans le navigateur sur les résultats agrégés d'un rejeu : [dashboard en ligne](https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/vitrine/) | **Livré** (05/12/2026) |
 | 3 — Boucle en ligne | DagsHub, Neon, Hugging Face, GitHub Actions | Seulement s'il reste du temps |
 
 ### Principales décisions de conception
@@ -166,7 +166,10 @@ Chaque décision est datée et justifiée dans la fiche de suivi.
 | D4 — Données du challenger | Le dernier lot labellisé est coupé en deux : une moitié sert de jeu de test commun, jamais vue à l'entraînement ; choix comparé à deux variantes, meilleur coût |
 | D5 — Un rejeu = une expérience MLflow | Le nom du modèle ne change pas, sinon l'API devrait redémarrer |
 | D6 — Seuils calibrés | Voir §4 |
-| D7 — Dashboard sur fichiers | Une seule source (`cycles.jsonl`), sans appel à MLflow ni à la base : le même dashboard servira au palier 2 |
+| D7 — Dashboard sur fichiers | Une seule source (`cycles.jsonl`), sans appel à MLflow ni à la base : le même dashboard sert au palier 2 |
+| D8 — Rien de brut en ligne | Seul `cycles.jsonl` est publié, filtré par liste blanche ; les rapports Evidently restent en local, car leurs nuages de points contiennent des valeurs individuelles de clients |
+| D9 — Pas d'API en ligne | Elle publierait un modèle entraîné sur les données Home Credit et referait le déploiement du Projet 8 ; l'API est montrée en direct, en local |
+| D10 — Vitrine dans le portfolio | Hugging Face réserve désormais les Spaces Docker à l'offre payante : le dashboard tourne dans le navigateur (stlite) sur GitHub Pages, sans serveur ni coût |
 
 ---
 
@@ -243,6 +246,7 @@ des sessions de travail et des difficultés rencontrées.
 | **Sous-total technique (palier 1)** | **33 h** | **24/11 – 02/12** | **≈ 37 h** | **+4 h (+12 %)** |
 | 5 — Rapport de conduite de projet | 8 h | 02/12 – en cours | en cours | |
 | 6 — Carte mentale et portfolio | 14 h | Squelette du portfolio le 24/11 ; carte validée le 02/12 | ≈ 4 h pour la carte (refaite pour la lisibilité), portfolio en cours | |
+| Palier 2 — Vitrine en ligne | 4 à 5 h | 05/12 | ≈ 6 h | +1 h : création du Space refusée (offre devenue payante), passage à une page du portfolio |
 | 7 — Soutenance | 5 h | À venir | — | |
 
 *Le sous-total prévu inclut les 5 h de cadrage, comme dans la fiche de cadrage (33 h de partie technique).*
@@ -264,7 +268,8 @@ des sessions de travail et des difficultés rencontrées.
 |---|---|
 | Infrastructure (MLflow, Postgres, API, dashboard en local) | **0 €** |
 | Outils (MLflow, DVC, Evidently, FastAPI, Streamlit, Docker) | **0 €**, open source |
-| Paliers en ligne (Hugging Face, DagsHub, Neon, GitHub Actions) | **0 €** avec les offres gratuites (conditions de DagsHub à vérifier) |
+| Vitrine en ligne (palier 2) | **0 €** : page du portfolio GitHub Pages ; un Space Hugging Face Docker aurait coûté ≈ 9 $/mois |
+| Palier 3 (DagsHub, Neon, GitHub Actions) | **0 €** avec les offres gratuites (conditions de DagsHub à vérifier) |
 | Calcul | Un rejeu complet prend 3 à 5 min sur un ordinateur portable ; un réentraînement ≈ 10 s |
 
 ### Livrables
@@ -281,7 +286,7 @@ des sessions de travail et des difficultés rencontrées.
 | Rapport de conduite de projet | Ce document |
 | Carte mentale | **Validée** par le mentor (02/12) |
 | Portfolio (GitHub Pages) | En ligne, en cours de finalisation |
-| Palier 2 (vitrine en ligne) | Non commencé, conseillé |
+| Palier 2 (vitrine en ligne) | **Livré** : [dashboard en ligne](https://formation-ai-engineer.github.io/realisez-le-portfolio-d-AI-engineer/vitrine/) |
 | Palier 3 (boucle en ligne) | Non commencé, optionnel |
 
 ### Performance : bilan des critères de succès
@@ -352,6 +357,5 @@ Deux problèmes non prévus ont été rencontrés et résolus :
 
 ### Suites possibles
 
-1. **Palier 2** : publier le dashboard sur Hugging Face, pour qu'il soit consultable sans installation.
-2. **Palier 3** : faire tourner la même boucle en ligne (DagsHub, Neon, GitHub Actions), sans changer le code.
-3. Ajouter une **validation humaine** avant promotion, pour les changements de modèle à fort enjeu.
+1. **Palier 3** : faire tourner la même boucle en ligne (DagsHub, Neon, GitHub Actions), sans changer le code.
+2. Ajouter une **validation humaine** avant promotion, pour les changements de modèle à fort enjeu.
