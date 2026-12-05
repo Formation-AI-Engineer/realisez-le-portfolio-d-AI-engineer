@@ -25,6 +25,10 @@ from dashboard import data  # noqa: E402
 from dashboard.data import Replay, list_replays, load_replay  # noqa: E402
 
 MLFLOW_UI = os.environ.get("MLFLOW_UI_URL", "http://localhost:5000")
+# Vitrine en ligne (palier 2, Space Hugging Face) : résultats exportés, sans MLflow à ouvrir
+# ni rapport Evidently (valeurs individuelles des clients, non publiées).
+VITRINE = os.environ.get("VITRINE", "") == "1"
+REPO_URL = "https://github.com/Formation-AI-Engineer/realisez-le-portfolio-d-AI-engineer"
 
 st.set_page_config(page_title="Boucle MLOps — scoring crédit", page_icon="🔁", layout="wide")
 
@@ -78,7 +82,10 @@ with st.sidebar:
         "- Promouvoir si le challenger a un coût plus bas, sans perte d'AUC notable, "
         "sur le même jeu de test"
     )
-    st.link_button("Ouvrir MLflow (registre, runs)", MLFLOW_UI)
+    if VITRINE:
+        st.link_button("Code source (GitHub)", REPO_URL)
+    else:
+        st.link_button("Ouvrir MLflow (registre, runs)", MLFLOW_UI)
 
 cycles, ev = replay.cycles, replay.evaluated
 spans = replay.version_spans()
@@ -87,6 +94,10 @@ st.title("Boucle MLOps — scoring crédit")
 st.caption(f"Prêt à Dépenser · {replay.name} · {len(ev)} lots évalués de 25 000 demandes · "
            "le métier découvre les défauts un lot plus tard : chaque cycle évalue le lot "
            "précédent, décide, puis sert le lot suivant.")
+if VITRINE:
+    st.info("**Vitrine en ligne** : résultats d'un rejeu exporté depuis la boucle locale "
+            "(MLflow, Postgres, API, `docker compose`). Seules des métriques agrégées par lot "
+            "sont publiées : ni données Home Credit, ni rapports Evidently détaillés.")
 
 # --------------------------------------------------------------------------- indicateurs
 

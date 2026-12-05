@@ -169,7 +169,10 @@ Coût = (10 × FN + FP) / nombre de demandes. Lecture : aucune fausse alerte san
     - `scripts/export_space.py` : copie le `cycles.jsonl` d'un rejeu dans `space/data/<rejeu>/` (17 Ko pour `rejeu-20261202-123526`). Chaque ligne passe une **liste blanche** : champs connus seulement, métriques numériques, listes de noms de features ; tout écart arrête l'export.
     - **D8 — Pas de rapport Evidently dans la vitrine.** Les rapports HTML (4 Mo par lot) contiennent des nuages de points avec des valeurs individuelles de clients Home Credit. Ils restent en local ; le dashboard masque déjà la section quand le rapport manque. Le chemin local du rapport est remplacé par `null`.
     - Tests `tests/test_export_space.py` : rapport retiré, champ inconnu ou valeurs individuelles refusés, export relu par `dashboard.data.load_replay`.
-- [ ] Space Streamlit qui lit ces exports (repris du `streamlit_space/` du P8)
+- [x] Space Streamlit qui lit ces exports (repris du `streamlit_space/` du P8, mais avec le dashboard du P15 tel quel)
+    - Pas de copie du dashboard : `scripts/deploy_space.py` assemble le Space à partir de `space/` (README avec l'en-tête Hugging Face, `Dockerfile`, `requirements.txt` aux versions de `uv.lock`), de `dashboard/`, de `params.yaml` et de `space/data/`. Il revérifie chaque export par la liste blanche avant l'envoi, puis publie avec `huggingface_hub` (jeton par `HF_TOKEN`, jamais écrit dans un fichier).
+    - Mode **vitrine** du dashboard (`VITRINE=1`, posé par le `Dockerfile` du Space) : bandeau qui explique ce qui est publié, lien vers le code au lieu du bouton MLflow local.
+    - Vérifié en local : image construite, page servie sur le port 7860, aucune exception, v21 en service, coût 0,604 au lot 8. Tests : mode vitrine, contenu du Space assemblé (aucun `.html`, `.parquet`, `.csv`, modèle).
 - [ ] (Option) Space API servant le `@champion` final (repris de `deploy_hf.py` du P8)
 - [ ] Vérifier qu'aucune donnée brute Home Credit n'est publiée
 - [ ] Ajouter les liens au README et au portfolio

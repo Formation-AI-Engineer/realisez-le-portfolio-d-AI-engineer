@@ -93,3 +93,14 @@ def test_app_without_replay(tmp_path, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     assert "Aucun rejeu" in at.warning[0].value
+
+
+@pytest.mark.parametrize("vitrine", [False, True])
+def test_app_mode_vitrine(tmp_path, monkeypatch, vitrine):
+    """Palier 2 : sur le Space, bandeau explicatif et pas de lien vers un MLflow local."""
+    _write_replay(tmp_path)
+    monkeypatch.setattr(data, "REPORTS_DIR", tmp_path)
+    monkeypatch.setenv("VITRINE", "1" if vitrine else "")
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    assert not at.exception
+    assert any("Vitrine en ligne" in i.value for i in at.info) == vitrine

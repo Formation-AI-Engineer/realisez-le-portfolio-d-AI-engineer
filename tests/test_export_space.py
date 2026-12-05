@@ -64,3 +64,16 @@ def test_cli_rejeu_inconnu(tmp_path, capsys):
     assert export_space.main(["--reports", str(tmp_path), "--replay", "absent",
                               "--out", str(tmp_path / "o")]) == 1
     assert export_space.main(["--reports", str(tmp_path), "--out", str(tmp_path / "o")]) == 0
+
+
+def test_space_assemble_sans_donnees_brutes(tmp_path):
+    """Le Space ne reçoit que le dashboard, ses réglages et les exports agrégés."""
+    import deploy_space
+
+    files = deploy_space.build(tmp_path / "space")
+    assert "dashboard/app.py" in files and "Dockerfile" in files
+    allowed = ("dashboard/", "data/")
+    extra = [f for f in files if not f.startswith(allowed)]
+    assert sorted(extra) == ["Dockerfile", "README.md", "params.yaml", "requirements.txt"]
+    assert all(f.endswith("cycles.jsonl") for f in files if f.startswith("data/"))
+    assert not any(f.endswith((".html", ".parquet", ".csv", ".joblib", ".pkl")) for f in files)
